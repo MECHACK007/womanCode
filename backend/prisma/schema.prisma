@@ -1,0 +1,277 @@
+// Schéma MySQL de WomanCode, bilingue FR/EN (colonnes *Fr / *En).
+// Repris de _backend-v2 et durci : sessions hachées, journal d'audit, limites de longueur.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITEUR
+}
+
+enum Statut {
+  PUBLIE
+  BROUILLON
+}
+
+enum DemandeStatut {
+  NOUVEAU
+  EN_COURS
+  TRAITE
+  CLOS
+}
+
+// ---------- Authentification (OWASP A01, A02, A07) ----------
+
+model User {
+  id           Int       @id @default(autoincrement())
+  fullname     String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(190)
+  passwordHash String    @db.VarChar(255) // Argon2id uniquement
+  role         Role      @default(EDITEUR)
+  actif        Boolean   @default(true)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  audits       AuditLog[]
+}
+
+// Le jeton envoyé au navigateur n'est jamais stocké : seul son hash SHA-256 l'est.
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @db.Char(64)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ip        String?  @db.VarChar(45)
+  userAgent String?  @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// OWASP A09 : journalisation et supervision.
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String   @db.VarChar(60)
+  entity    String?  @db.VarChar(60)
+  entityId  String?  @db.VarChar(40)
+  ip        String?  @db.VarChar(45)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+// ---------- Contenus publics ----------
+
+model Slider {
+  id            Int      @id @default(autoincrement())
+  titreFr       String   @db.VarChar(255)
+  titreEn       String?  @db.VarChar(255)
+  sousTitreFr   String?  @db.VarChar(255)
+  sousTitreEn   String?  @db.VarChar(255)
+  descriptionFr String?  @db.Text
+  descriptionEn String?  @db.Text
+  image         String?  @db.VarChar(255)
+  lien          String?  @db.VarChar(255)
+  position      Int      @default(0)
+  statut        Statut   @default(PUBLIE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Programme {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique @db.VarChar(160)
+  nomFr         String   @db.VarChar(255)
+  nomEn         String?  @db.VarChar(255)
+  descriptionFr String?  @db.Text
+  descriptionEn String?  @db.Text
+  contenuFr     String?  @db.MediumText
+  contenuEn     String?  @db.MediumText
+  image         String?  @db.VarChar(255)
+  lien          String?  @db.VarChar(255)
+  position      Int      @default(0)
+  statut        Statut   @default(PUBLIE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Actualite {
+  id         Int       @id @default(autoincrement())
+  slug       String    @unique @db.VarChar(160)
+  titreFr    String    @db.VarChar(255)
+  titreEn    String?   @db.VarChar(255)
+  extraitFr  String?   @db.Text
+  extraitEn  String?   @db.Text
+  contenuFr  String?   @db.MediumText
+  contenuEn  String?   @db.MediumText
+  image      String?   @db.VarChar(255)
+  datePub    DateTime? @db.Date
+  position   Int       @default(0)
+  statut     Statut    @default(PUBLIE)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([statut, datePub])
+}
+
+model Temoignage {
+  id           Int      @id @default(autoincrement())
+  nom          String   @db.VarChar(190)
+  roleFr       String?  @db.VarChar(190)
+  roleEn       String?  @db.VarChar(190)
+  temoignageFr String?  @db.Text
+  temoignageEn String?  @db.Text
+  image        String?  @db.VarChar(255)
+  position     Int      @default(0)
+  statut       Statut   @default(PUBLIE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Ambassadrice {
+  id        Int      @id @default(autoincrement())
+  nom       String   @db.VarChar(190)
+  roleFr    String?  @db.VarChar(190)
+  roleEn    String?  @db.VarChar(190)
+  bioFr     String?  @db.Text
+  bioEn     String?  @db.Text
+  image     String?  @db.VarChar(255)
+  position  Int      @default(0)
+  statut    Statut   @default(PUBLIE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Partenaire {
+  id        Int      @id @default(autoincrement())
+  nom       String   @db.VarChar(190)
+  image     String?  @db.VarChar(255)
+  lien      String?  @db.VarChar(255)
+  position  Int      @default(0)
+  statut    Statut   @default(PUBLIE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model GalerieItem {
+  id        Int      @id @default(autoincrement())
+  titreFr   String?  @db.VarChar(255)
+  titreEn   String?  @db.VarChar(255)
+  image     String   @db.VarChar(255)
+  position  Int      @default(0)
+  statut    Statut   @default(PUBLIE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Equipe {
+  id        Int      @id @default(autoincrement())
+  nom       String   @db.VarChar(190)
+  roleFr    String?  @db.VarChar(190)
+  roleEn    String?  @db.VarChar(190)
+  bioFr     String?  @db.Text
+  bioEn     String?  @db.Text
+  image     String?  @db.VarChar(255)
+  position  Int      @default(0)
+  statut    Statut   @default(PUBLIE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Territoire {
+  id            Int      @id @default(autoincrement())
+  nom           String   @db.VarChar(190)
+  descriptionFr String?  @db.Text
+  descriptionEn String?  @db.Text
+  image         String?  @db.VarChar(255)
+  position      Int      @default(0)
+  statut        Statut   @default(PUBLIE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([statut, position])
+}
+
+model Evenement {
+  id            Int       @id @default(autoincrement())
+  titreFr       String    @db.VarChar(255)
+  titreEn       String?   @db.VarChar(255)
+  descriptionFr String?   @db.Text
+  descriptionEn String?   @db.Text
+  dateEvt       DateTime? @db.Date
+  lieu          String?   @db.VarChar(190)
+  image         String?   @db.VarChar(255)
+  position      Int       @default(0)
+  statut        Statut    @default(PUBLIE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([statut, dateEvt])
+}
+
+// ---------- Formulaires et paramètres ----------
+
+model Demande {
+  id        Int           @id @default(autoincrement())
+  type      String        @db.VarChar(40) // contact, candidature, ambassadrice, partenaire, intervention, don
+  nom       String?       @db.VarChar(190)
+  email     String?       @db.VarChar(190)
+  telephone String?       @db.VarChar(60)
+  message   String?       @db.Text
+  donnees   Json?
+  statut    DemandeStatut @default(NOUVEAU)
+  notes     String?       @db.Text
+  ip        String?       @db.VarChar(45)
+  createdAt DateTime      @default(now())
+
+  @@index([type, statut])
+  @@index([createdAt])
+}
+
+model NewsletterAbonne {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(190)
+  createdAt DateTime @default(now())
+}
+
+model Parametre {
+  cle    String  @id @db.VarChar(60)
+  valeur String? @db.Text
+}
+
+model Media {
+  id        Int      @id @default(autoincrement())
+  nom       String   @db.VarChar(255)
+  chemin    String   @db.VarChar(255)
+  mime      String   @db.VarChar(60)
+  taille    Int      @default(0)
+  createdAt DateTime @default(now())
+}
