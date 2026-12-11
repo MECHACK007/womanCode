@@ -174,9 +174,14 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/programmes" className="gradient-brand mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-white shadow-lg shadow-brand/25 transition hover:opacity-90">
-              Découvrir nos programmes <Arrow />
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link href="/a-propos" className="gradient-brand inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-white shadow-lg shadow-brand/25 transition hover:opacity-90">
+                Voir plus <Arrow />
+              </Link>
+              <Link href="/programmes" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-ink ring-1 ring-black/10 transition hover:text-brand hover:ring-brand">
+                Nos programmes
+              </Link>
+            </div>
           </div>
         </div>
 
