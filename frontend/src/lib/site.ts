@@ -19,6 +19,39 @@ export const site = {
   },
 } as const;
 
+// Sous-menu « Programmes » du header.
+export const programmesMenu = [
+  { path: "/programmes", label: "Tous les programmes" },
+  { path: "/programmes/womancode-academy", label: "WomanCode Academy" },
+  { path: "/programmes/elenge-mwasi-connekt", label: "Elenge Mwasi Connekt" },
+  { path: "/programmes/digi-elle", label: "Digi'Elle" },
+  { path: "/programmes/nana-digital-tour", label: "Nana Digital Tour" },
+  { path: "/programmes/femme-elite", label: "Femme Élite" },
+] as const;
+
+// Navigation du header. Une entrée avec `children` devient un menu déroulant.
+// Les liens « /# » mènent aux sections de l'accueil ; les autres, à leur page.
+export type NavItem = { path: string; label: string; children?: readonly { path: string; label: string }[] };
+
+export const communauteMenu = [
+  { path: "/#ambassadrices", label: "Nos ambassadrices" },
+  { path: "/bureau", label: "Le bureau" },
+  { path: "/#temoignages", label: "Témoignages" },
+  { path: "/#partenaires", label: "Partenaires" },
+  { path: "/faq", label: "FAQ" },
+  { path: "/impact", label: "Notre impact" },
+  { path: "/don", label: "Faire un don" },
+] as const;
+
+export const nav: readonly NavItem[] = [
+  { path: "/a-propos", label: "À propos" },
+  { path: "/programmes", label: "Programmes", children: programmesMenu },
+  { path: "/#ambassadrices", label: "La communauté", children: communauteMenu },
+  { path: "/galerie", label: "Galerie" },
+  { path: "/actualites", label: "Actualités" },
+  { path: "/contact", label: "Contact" },
+];
+
 // Pages publiques : alimentent le menu et le sitemap.
 export const pages = [
   { path: "/", label: "Accueil", priority: 1 },
