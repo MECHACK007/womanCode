@@ -22,7 +22,7 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
+  title: { default: `${site.name} | ${site.slogan}`, template: `%s | ${site.name}` },
   description: site.description,
   keywords: [...site.keywords],
   applicationName: site.name,
@@ -31,12 +31,12 @@ export const metadata: Metadata = {
     type: "website",
     locale: site.locale,
     siteName: site.name,
-    title: `${site.name} | ${site.tagline}`,
+    title: `${site.name} | ${site.slogan}`,
     description: site.description,
     url: site.url,
     images: [{ url: "/img/hero.jpg", width: 1200, height: 630, alt: site.name }],
   },
-  twitter: { card: "summary_large_image", title: site.name, description: site.description },
+  twitter: { card: "summary_large_image", title: `${site.name} | ${site.slogan}`, description: site.description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
 };
 
@@ -58,6 +58,7 @@ const jsonLd = {
   telephone: site.contact.phone,
   address: {
     "@type": "PostalAddress",
+    streetAddress: site.contact.street,
     addressLocality: site.contact.city,
     addressCountry: "CG",
   },

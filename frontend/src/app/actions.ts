@@ -4,6 +4,10 @@ import { headers } from "next/headers";
 
 export type ContactState = { status: "idle" | "ok" | "error"; message: string };
 
+// Mêmes valeurs que celles acceptées par l'API (backend/src/routes/forms.ts).
+const DEMANDE_TYPES = ["contact", "candidature", "ambassadrice", "partenaire", "intervention", "don"] as const;
+export type DemandeType = (typeof DEMANDE_TYPES)[number];
+
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
 // Envoi du formulaire de contact : exécuté côté serveur uniquement,
@@ -14,6 +18,8 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const telephone = String(formData.get("telephone") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
   const website = String(formData.get("website") ?? ""); // champ piège anti-robot
+  const rawType = String(formData.get("type") ?? "contact");
+  const type: DemandeType = (DEMANDE_TYPES as readonly string[]).includes(rawType) ? (rawType as DemandeType) : "contact";
 
   if (!nom || !email || !message) {
     return { status: "error", message: "Merci de remplir le nom, l'e-mail et le message." };
@@ -32,7 +38,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
         ...(forwarded ? { "X-Forwarded-For": forwarded } : {}),
       },
       body: JSON.stringify({
-        type: "contact",
+        type,
         nom,
         email,
         ...(telephone ? { telephone } : {}),

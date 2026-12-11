@@ -51,6 +51,68 @@ const fallback = {
 
 const orFallback = <T,>(data: T[] | null, fb: T[]) => (data && data.length > 0 ? data : fb);
 
+// Liste complète des ambassadrices (page « Nos ambassadrices »).
+export async function getAmbassadrices() {
+  return orFallback(await apiGet<Ambassadrice[]>("/ambassadrices"), fallback.ambassadrices);
+}
+
+// Membres du bureau (page « Le bureau »), gérés dans l'admin (table Equipe).
+// Repli : seule la présidence, connue avec certitude ; le reste s'ajoute depuis l'admin.
+export type Membre = { nom: string; roleFr: string | null; bioFr: string | null; image: string | null };
+const bureauFallback: Membre[] = [
+  { nom: "Do-Justel PIANDA", roleFr: "Présidente", image: null,
+    bioFr: "Ambassadrice Google Women Techmakers au Congo, CEO de Lamuka Académie Digitale et cofondatrice de MASTA." },
+];
+export async function getBureau() {
+  return orFallback(await apiGet<Membre[]>("/equipe"), bureauFallback);
+}
+
+// ---------- Galerie ----------
+export type Photo = { titreFr: string | null; image: string };
+const galerieFallback: Photo[] = [
+  { image: "/assets/img/hero/slider-2.jpg", titreFr: "Atelier d'échanges dans les locaux de WomanCode" },
+  { image: "/assets/img/schedule/03.jpg", titreFr: "Moment de célébration en fin d'atelier" },
+  { image: "/assets/img/venue/02.jpg", titreFr: "Une intervenante partage son expérience avec les participantes" },
+  { image: "/assets/img/schedule/01.jpg", titreFr: "Cercle de discussion entre participantes et formateurs" },
+  { image: "/assets/img/schedule/02.jpg", titreFr: "Accompagnement individuel lors d'une conférence" },
+  { image: "/assets/img/venue/01.jpg", titreFr: "Participantes attentives pendant une formation" },
+  { image: "/assets/img/blog/03.jpg", titreFr: "Prise de parole au pupitre lors d'une conférence" },
+  { image: "/assets/img/community/classe.jpg", titreFr: "Une classe de participantes WomanCode" },
+  { image: "/assets/img/community/formation.jpg", titreFr: "Séance de formation WomanCode" },
+  { image: "/assets/img/community/pratique.jpg", titreFr: "Atelier pratique sur ordinateur" },
+  { image: "/assets/img/hero/slider-1.jpg", titreFr: "Une participante présente son travail sur ordinateur" },
+  { image: "/assets/img/hero/slider-3.jpg", titreFr: "Un participant pose une question lors d'une conférence" },
+];
+export async function getGalerie() {
+  return orFallback(await apiGet<Photo[]>("/galerie"), galerieFallback).filter((p) => p.image);
+}
+
+// ---------- Actualités ----------
+export type ActualiteDetail = Actualite & { contenuFr: string | null };
+
+export async function getActualites() {
+  return orFallback(await apiGet<Actualite[]>("/actualites"), fallback.actualites);
+}
+
+// Article complet depuis l'API ; à défaut, l'entrée de repli (titre, image) si le slug est connu.
+export async function getActualite(slug: string): Promise<ActualiteDetail | null> {
+  if (!/^[a-z0-9-]{1,160}$/.test(slug)) return null;
+  const item = await apiGet<ActualiteDetail>(`/actualites/${slug}`);
+  if (item) return item;
+  const fb = fallback.actualites.find((a) => a.slug === slug);
+  return fb ? { ...fb, contenuFr: null } : null;
+}
+
+export async function getTemoignages() {
+  return orFallback(await apiGet<Temoignage[]>("/temoignages"), fallback.temoignages);
+}
+
+export async function getPartenaires() {
+  return orFallback(await apiGet<Partenaire[]>("/partenaires"), fallback.partenaires).filter(
+    (p) => p.image && p.nom !== "WomanCode",
+  );
+}
+
 // Les 5 appels partent en parallèle : le temps total = l'appel le plus lent, pas la somme.
 export async function getHomeContent() {
   const [programmes, temoignages, ambassadrices, partenaires, actualites] = await Promise.all([
