@@ -125,6 +125,49 @@ html[data-loaded] .wc-loader-inner {
   to { opacity: 1; transform: none; }
 }
 
+/* ---------- Diaporama de l'accueil ----------
+   Chaque changement : un rideau aux couleurs de la marque balaie l'écran, la nouvelle photo
+   se révèle derrière lui puis zoome lentement (effet Ken Burns) ; l'ancienne glisse et s'assombrit.
+   Tout reste en pause tant que l'écran de chargement est affiché. */
+.hero-slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; z-index: 0; }
+.hero-slide--active { visibility: visible; z-index: 3; }
+.hero-slide--prev { visibility: visible; z-index: 2; }
+.hero-media, .hero-curtain { position: absolute; inset: 0; }
+.hero-curtain { background: linear-gradient(100deg, #167a42 0%, #1f9d55 45%, #7cc243 100%); clip-path: inset(0 0 0 100%); }
+.hero-slide--active .hero-curtain { animation: hero-wipe 0.95s cubic-bezier(0.77, 0, 0.18, 1) both; }
+.hero-slide--active .hero-media { animation: hero-wipe 1.15s cubic-bezier(0.77, 0, 0.18, 1) 0.22s both; }
+[data-dir="-1"] .hero-slide--active .hero-curtain { animation-name: hero-wipe-rev; }
+[data-dir="-1"] .hero-slide--active .hero-media { animation-name: hero-wipe-rev; }
+.hero-slide--active .hero-img { animation: hero-kenburns 8.5s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+.hero-slide--prev .hero-img { animation: hero-out 1.4s cubic-bezier(0.77, 0, 0.18, 1) both; }
+[data-dir="-1"] .hero-slide--prev .hero-img { animation-name: hero-out-rev; }
+/* Première photo : pas de rideau, elle est déjà là quand l'écran de chargement s'efface. */
+.hero-slide.is-first .hero-curtain, .hero-slide.is-first .hero-media { animation: none; clip-path: none; }
+html:not([data-loaded]) .hero-img,
+html:not([data-loaded]) .hero-reveal > span { animation-play-state: paused; }
+
+@keyframes hero-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hero-wipe-rev { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hero-kenburns { from { transform: scale(1.18) translate3d(2.5%, 0, 0); } to { transform: scale(1.03) translate3d(0, 0, 0); } }
+@keyframes hero-out { from { transform: scale(1.03); filter: brightness(1); } to { transform: scale(1.1) translate3d(-6%, 0, 0); filter: brightness(0.45); } }
+@keyframes hero-out-rev { from { transform: scale(1.03); filter: brightness(1); } to { transform: scale(1.1) translate3d(6%, 0, 0); filter: brightness(0.45); } }
+
+/* Texte qui monte mot par mot (titre, légende des photos). Délai : --i × 70 ms. */
+.hero-reveal { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hero-reveal > span { display: inline-block; animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 0.15s); }
+@keyframes hero-rise { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Apparition douce (légende, éléments du héros). */
+.fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
+html:not([data-loaded]) .fade-up { animation-play-state: paused; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Bandeau défilant (partenaires) ---------- */
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
 /* Accessibilité : focus visible et respect de la préférence « moins d'animations ». */
 :focus-visible {
   outline: 3px solid var(--color-brand-light);
@@ -134,8 +177,166 @@ html[data-loaded] .wc-loader-inner {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { animation: none !important; }
+  .marquee-track { animation: none !important; flex-wrap: wrap; justify-content: center; width: auto; }
+  .marquee-dup { display: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Chiffres sous le héros : brume (effet nuage) ---------- */
+.stats-mist {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.55) 55%, #fff);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000 70%);
+}
+.cloud-puff {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  animation: cloud-drift 22s ease-in-out infinite alternate;
+}
+.cloud-puff--slow { animation-duration: 30s; }
+@keyframes cloud-drift {
+  from { transform: translate3d(-4%, 0, 0) scale(1); }
+  to { transform: translate3d(6%, -12px, 0) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-puff { animation: none; }
+}
+
+/* ================= Page À propos ================= */
+/* Mot qui change dans le titre du héros (former → inspirer → connecter → transformer). */
+.word-cycle { display: inline-grid; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.word-cycle > span { grid-area: 1 / 1; opacity: 0; animation: word-cycle 10s cubic-bezier(0.7, 0, 0.2, 1) infinite; animation-delay: calc(var(--i, 0) * 2.5s + 0.6s); }
+@keyframes word-cycle {
+  0% { transform: translateY(105%); opacity: 0; }
+  4%, 22% { transform: none; opacity: 1; }
+  26%, 100% { transform: translateY(-105%); opacity: 0; }
+}
+html:not([data-loaded]) .word-cycle > span { animation-play-state: paused; }
+
+/* Mur de photos : colonnes qui défilent en sens opposés. */
+.photo-wall { mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent); }
+.photo-col { animation: col-up 48s linear infinite; }
+.photo-col--down { animation-direction: reverse; animation-duration: 56s; }
+@keyframes col-up { to { transform: translateY(-50%); } }
+
+/* Indicateur de défilement. */
+.scroll-cue { position: relative; }
+.scroll-cue::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: #fff; animation: scroll-cue 1.8s ease-in-out infinite; }
+@keyframes scroll-cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(16px); } }
+
+/* Manifeste : chaque mot s'allume au fil du défilement. */
+@supports (animation-timeline: view()) {
+  .lit-word { animation: lit linear both; animation-timeline: view(); animation-range: cover 18% cover 42%; }
+  .timeline-fill { transform-origin: top; animation: grow-y linear both; animation-timeline: view(); animation-range: cover 10% cover 70%; }
+}
+@keyframes lit { from { opacity: 0.14; } to { opacity: 1; } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Badges flottants et anneau tournant. */
+.float-slow { animation: float-slow 6s ease-in-out infinite; }
+@keyframes float-slow { 50% { transform: translateY(-12px); } }
+.spin-slow { animation: spin-slow 40s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+/* Quatre verbes : contour au repos, rempli au survol, photo qui surgit. */
+.verb { color: transparent; -webkit-text-stroke: 1.5px rgb(18 38 27 / 0.35); transition: color 0.4s, -webkit-text-stroke-color 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.verb-row:hover .verb { color: var(--color-ink); -webkit-text-stroke-color: transparent; transform: translateX(12px); }
+.verb-photo { opacity: 0; transform: translateY(-50%) scale(0.6) rotate(-8deg); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.verb-row:hover .verb-photo { opacity: 1; transform: translateY(-50%) scale(1) rotate(6deg); }
+@media (hover: none) { .verb { color: var(--color-ink); -webkit-text-stroke: 0; } }
+
+/* Rail horizontal sans barre de défilement visible. */
+.rail { scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+
+/* Slogan géant en contour. */
+.slogan-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.35); }
+.slogan-track { animation-duration: 40s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .word-cycle > span { animation: none; }
+  .word-cycle > span:first-child { opacity: 1; }
+  .photo-col, .float-slow, .spin-slow, .scroll-cue::after { animation: none; }
+  .lit-word, .timeline-fill { animation: none !important; opacity: 1; }
+}
+
+/* Anneau tournant en sens inverse (emblème « Notre mission »). */
+.spin-slow-rev { animation: spin-slow 28s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .spin-slow-rev { animation: none; } }
+
+/* ---------- Vidéo qui s'agrandit au défilement (accueil) ----------
+   --p (0 → 1) est fourni par ScrollVideo.tsx. */
+.sv { --p: 0; height: 260vh; }
+.sv-stage { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sv-frame {
+  --w0: min(64rem, 90vw);
+  --h0: min(36rem, 58svh);
+  width: calc(var(--w0) + (100vw - var(--w0)) * var(--p));
+  height: calc(var(--h0) + (100svh - var(--h0)) * var(--p));
+  border-radius: calc(2.5rem * (1 - var(--p)));
+  will-change: width, height;
+}
+.sv-img { transform: scale(calc(1.25 - 0.25 * var(--p))); }
+.sv-shade { opacity: calc(1 - 0.35 * var(--p)); }
+.sv-play { width: calc(5rem + 1.5rem * var(--p)); height: calc(5rem + 1.5rem * var(--p)); }
+.sv-caption { padding: 1.5rem; }
+@media (min-width: 768px) { .sv-caption { padding: calc(2.5rem + 1.5rem * var(--p)); } }
+@media (min-width: 1024px) { .sv-caption { padding-left: max(3rem, calc((100vw - 72rem) / 2 * var(--p) + 3rem)); } }
+.sv-title { font-size: 1.65rem; }
+@media (min-width: 768px) { .sv-title { font-size: calc(2.25rem + 1.25rem * var(--p)); } }
+@media (prefers-reduced-motion: reduce) {
+  .sv { height: auto; padding: 6rem 0; }
+  .sv-stage { position: static; height: auto; }
+}
+
+/* ---------- « Choisissez votre façon d'agir » : cartes qui s'étirent (grand écran) ---------- */
+@media (min-width: 1024px) {
+  .engage-card { flex: 1 1 0; min-width: 0; transition: flex-grow 0.7s cubic-bezier(0.65, 0, 0.25, 1); }
+  .engage-card.is-open { flex-grow: 3; }
+  .engage-list:hover .engage-card.is-open:not(:hover) { flex-grow: 1; }
+  .engage-list .engage-card:hover, .engage-list .engage-card:focus-within { flex-grow: 3; }
+
+  .engage-body { opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; min-width: 22rem; }
+  .engage-vertical { opacity: 1; transition: opacity 0.4s 0.2s; }
+  .engage-card.is-open .engage-body,
+  .engage-card:hover .engage-body,
+  .engage-card:focus-within .engage-body { opacity: 1; transform: none; transition: opacity 0.5s 0.3s, transform 0.5s 0.3s; pointer-events: auto; }
+  .engage-card.is-open .engage-vertical,
+  .engage-card:hover .engage-vertical,
+  .engage-card:focus-within .engage-vertical { opacity: 0; transition: opacity 0.2s; }
+  .engage-list:hover .engage-card.is-open:not(:hover):not(:focus-within) .engage-body { opacity: 0; transform: translateY(16px); transition: opacity 0.2s, transform 0.2s; }
+  .engage-list:hover .engage-card.is-open:not(:hover):not(:focus-within) .engage-vertical { opacity: 1; transition: opacity 0.4s 0.2s; }
+}
+.engage-img { opacity: 0.85; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; }
+.engage-card:hover .engage-img { transform: scale(1.08); opacity: 1; }
+
+/* ---------- Page « Faire un don » : la porte qui s'ouvre ---------- */
+.door-leaf { position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(160deg, #167a42, #1f9d55 55%, #7cc243); z-index: 2; }
+.door-leaf--l { left: 0; border-right: 1px solid rgb(255 255 255 / 0.25); animation: door-l 1.6s cubic-bezier(0.77, 0, 0.18, 1) 0.5s both; }
+.door-leaf--r { right: 0; border-left: 1px solid rgb(255 255 255 / 0.25); animation: door-r 1.6s cubic-bezier(0.77, 0, 0.18, 1) 0.5s both; }
+.door-leaf--l::after, .door-leaf--r::after { content: ""; position: absolute; top: 50%; width: 6px; height: 48px; margin-top: -24px; border-radius: 6px; background: rgb(255 255 255 / 0.7); }
+.door-leaf--l::after { right: 14px; }
+.door-leaf--r::after { left: 14px; }
+.door-img { animation: door-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+html:not([data-loaded]) .door-leaf, html:not([data-loaded]) .door-img { animation-play-state: paused; }
+@keyframes door-l { to { transform: translateX(-101%); } }
+@keyframes door-r { to { transform: translateX(101%); } }
+@keyframes door-zoom { from { transform: scale(1.25); } to { transform: scale(1); } }
+.door { perspective: 1200px; }
+
+.heart-beat { display: inline-grid; animation: heart-beat 1.6s ease-in-out infinite; }
+@keyframes heart-beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .door-leaf { display: none; }
+  .door-img, .heart-beat { animation: none; }
+}
+
+/* Carrousel de témoignages : barre de progression du défilement automatique */
+@keyframes tc-fill { from { width: 0 } to { width: 100% } }

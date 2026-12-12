@@ -14,7 +14,7 @@ export default function Loader() {
     <>
       <div id="wc-loader" role="status" aria-live="polite" aria-label="Chargement de WomanCode">
         <div className="wc-loader-inner">
-          <Image src="/img/logo.png" alt="" width={180} height={125} priority className="wc-loader-logo" />
+          <Image src="/img/logo.png" alt="" width={180} height={125} loading="eager" className="wc-loader-logo" />
           <div className="wc-loader-bar" aria-hidden="true"><span /></div>
           <p className="wc-loader-text">Elle change le monde</p>
         </div>

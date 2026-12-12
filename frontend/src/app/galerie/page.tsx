@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { CtaBanner, PageHero } from "@/components/ui";
+import Link from "next/link";
+import { Fragment } from "react";
+import GalleryGrid from "@/components/GalleryGrid";
+import Pagination from "@/components/Pagination";
+import { CtaBanner } from "@/components/ui";
 import { getGalerie } from "@/lib/content";
 
 export const revalidate = 300;
+
+const PAR_PAGE = 20;
 
 export const metadata: Metadata = {
   title: "Galerie",
@@ -11,79 +16,61 @@ export const metadata: Metadata = {
   alternates: { canonical: "/galerie" },
 };
 
-const DEFAULT_ALT = "Moment de la communauté WomanCode";
+function Words({ text, start = 0, className = "" }: { text: string; start?: number; className?: string }) {
+  return (
+    <>
+      {text.split(" ").map((w, k) => (
+        <Fragment key={`${w}-${k}`}>
+          <span className="hero-reveal">
+            <span className={className} style={{ "--i": start + k } as React.CSSProperties}>{w}</span>
+          </span>{" "}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
-export default async function GaleriePage() {
-  const photos = await getGalerie();
+export default async function GaleriePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const toutes = await getGalerie();
+  const { page } = await searchParams;
+  const total = Math.max(1, Math.ceil(toutes.length / PAR_PAGE));
+  const courante = Math.min(total, Math.max(1, Math.floor(Number(page)) || 1));
+  const photos = toutes.slice((courante - 1) * PAR_PAGE, courante * PAR_PAGE);
 
   return (
     <>
-      <PageHero
-        crumbs={[{ label: "Galerie" }]}
-        eyebrow="Galerie"
-        title="La communauté WomanCode"
-        highlight="en images"
-        intro="Formations, ateliers, conférences et moments partagés : découvrez WomanCode sur le terrain."
-      />
-
-      <section aria-label="Photos" className="mx-auto max-w-6xl px-4 py-16 md:py-20">
-        {/* Mosaïque en colonnes ; chaque photo s'ouvre en grand via une ancre (#photo-n), sans JavaScript.
-            Fermer renvoie à la vignette (#vignette-n) pour ne pas perdre sa place dans la page. */}
-        <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4">
-          {photos.map((p, i) => (
-            <li key={`${p.image}-${i}`} id={`vignette-${i + 1}`} className="reveal scroll-mt-28 break-inside-avoid">
-              <a href={`#photo-${i + 1}`} className="group relative block overflow-hidden rounded-2xl bg-brand/10">
-                <Image
-                  src={p.image}
-                  alt={p.titreFr ?? DEFAULT_ALT}
-                  width={800}
-                  height={i % 3 === 0 ? 1000 : 600}
-                  sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                  className={`w-full object-cover transition duration-500 group-hover:scale-105 ${i % 3 === 0 ? "aspect-[4/5]" : "aspect-[4/3]"}`}
-                />
-                {p.titreFr && (
-                  <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-ink/85 to-transparent p-4 pt-10 text-sm font-medium text-white transition group-hover:translate-y-0 group-focus-visible:translate-y-0">
-                    {p.titreFr}
-                  </span>
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <section className="relative isolate -mt-20 overflow-hidden bg-ink px-4 pb-40 pt-36 text-white md:pb-48 md:pt-44">
+        <div aria-hidden="true" className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
+        <div aria-hidden="true" className="absolute -right-24 bottom-0 -z-10 h-96 w-96 rounded-full bg-brand-light/25 blur-3xl" />
+        <div className="mx-auto max-w-6xl">
+          <nav aria-label="Fil d'Ariane" className="mb-8 text-sm text-white/60">
+            <Link href="/" className="hover:text-white">Accueil</Link>
+            <span className="mx-2" aria-hidden="true">/</span>
+            <span className="text-white">Galerie</span>
+          </nav>
+          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-brand-light">
+            <span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> Galerie
+          </p>
+          <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.05] sm:text-6xl lg:text-7xl">
+            <Words text="La communauté WomanCode" />
+            <br />
+            <Words text="en images" start={3} className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent" />
+          </h1>
+          <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-white/80" style={{ "--d": "0.5s" } as React.CSSProperties}>
+            Formations, ateliers, conférences et moments partagés : découvrez WomanCode sur le terrain.
+          </p>
+          <p className="fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur" style={{ "--d": "0.7s" } as React.CSSProperties}>
+            {toutes.length} photo{toutes.length > 1 ? "s" : ""}
+          </p>
+        </div>
       </section>
 
-      {/* Visionneuse : visible seulement quand son ancre est ciblée (:target). */}
-      {photos.map((p, i) => (
-        <div
-          key={`lb-${p.image}-${i}`}
-          id={`photo-${i + 1}`}
-          role="dialog"
-          aria-label={p.titreFr ?? DEFAULT_ALT}
-          className="fixed inset-0 z-[60] hidden place-items-center bg-ink/90 p-4 target:grid"
-        >
-          {/* Fond cliquable pour fermer */}
-          <a href={`#vignette-${i + 1}`} aria-label="Fermer" className="absolute inset-0" />
-          <figure className="relative max-h-full w-full max-w-5xl">
-            <Image src={p.image} alt={p.titreFr ?? DEFAULT_ALT} width={1600} height={1067} sizes="100vw" className="mx-auto max-h-[80vh] w-auto rounded-2xl object-contain" />
-            {p.titreFr && <figcaption className="mt-4 text-center text-white/85">{p.titreFr}</figcaption>}
-          </figure>
-          <a href={`#vignette-${i + 1}`} aria-label="Fermer la photo" className="absolute right-4 top-4 grid h-12 w-12 place-items-center rounded-full bg-white text-ink shadow-lg hover:bg-brand-light">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </a>
-          {i > 0 && (
-            <a href={`#photo-${i}`} aria-label="Photo précédente" className="absolute left-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink hover:bg-white">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-            </a>
-          )}
-          {i < photos.length - 1 && (
-            <a href={`#photo-${i + 2}`} aria-label="Photo suivante" className="absolute right-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink hover:bg-white">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-            </a>
-          )}
+      <section id="photos" aria-label="Photos" className="relative z-10 -mt-24 scroll-mt-28 px-4 pb-20 md:pb-28">
+        <div className="mx-auto max-w-6xl">
+          <GalleryGrid key={courante} photos={photos} variant="masonry" />
+          <Pagination courante={courante} total={total} base="/galerie" anchor="#photos" />
         </div>
-      ))}
+      </section>
 
       <CtaBanner
         title="Vivez l'expérience WomanCode."

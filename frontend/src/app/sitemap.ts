@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getActualites } from "@/lib/content";
+import { chiffres } from "@/lib/chiffres";
 import { programmesPhares } from "@/lib/programmes";
 import { communauteMenu, pages, site } from "@/lib/site";
 
@@ -20,6 +21,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: 0.8,
   }));
+  const pagesChiffres: MetadataRoute.Sitemap = chiffres.map((c) => ({
+    url: `${site.url}/impact/${c.slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
   const dejaListees = new Set<string>(pages.map((p) => p.path));
   const communaute: MetadataRoute.Sitemap = communauteMenu
     .filter((c) => !c.path.includes("#") && !dejaListees.has(c.path))
@@ -30,5 +37,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "yearly",
     priority: 0.5,
   }));
-  return [...statiques, ...programmes, ...communaute, ...articles];
+  return [...statiques, ...programmes, ...pagesChiffres, ...communaute, ...articles];
 }

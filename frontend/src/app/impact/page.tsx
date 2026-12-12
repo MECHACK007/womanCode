@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/impact" },
 };
 
+// Page qui explique chaque grand chiffre (/impact/[slug]).
+const pageDuChiffre: Record<string, string> = {
+  "2 500+": "/impact/femmes-formees",
+  "5 000+": "/impact/sensibilisees",
+  "10+": "/impact/localites",
+  Afrique: "/impact/localites",
+};
+
 // Chiffre phare de chaque programme, repris de lib/programmes.ts.
 const parProgramme = programmesPhares.filter((p) => p.chiffre);
 
@@ -39,12 +47,19 @@ export default function ImpactPage() {
         <div aria-hidden="true" className="absolute -right-20 -top-10 -z-10 h-[28rem] w-[24rem] bg-[#4fb3ea]/40 [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
         <div aria-hidden="true" className="absolute -left-10 bottom-0 -z-10 h-64 w-72 bg-[#1f6fd6]/50 [clip-path:polygon(0_0,100%_100%,0_100%)]" />
         <div className="mx-auto max-w-6xl px-4">
-          <h2 id="chiffres-titre" className="text-sm font-bold uppercase tracking-[0.25em]">Notre impact depuis 2019</h2>
+          <h2 id="chiffres-titre" className="scroll-mt-32 text-sm font-bold uppercase tracking-[0.25em]">Notre impact depuis 2019</h2>
           <dl className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {impactDepuis2019.map((s) => (
-              <div key={s.valeur} className="reveal rounded-2xl bg-white p-6 text-ink shadow-lg">
-                <dt className="font-display text-4xl font-bold text-brand">{s.valeur}</dt>
+              <div key={s.valeur} className="reveal group relative rounded-2xl bg-white p-6 text-ink shadow-lg transition hover:-translate-y-1 hover:shadow-2xl">
+                <dt className="font-display text-4xl font-bold text-brand">
+                  <Link href={pageDuChiffre[s.valeur] ?? "/impact"} className="after:absolute after:inset-0 after:rounded-2xl">
+                    {s.valeur}
+                  </Link>
+                </dt>
                 <dd className="mt-3 text-sm leading-relaxed text-muted">{s.texte}</dd>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition group-hover:translate-x-1" aria-hidden="true">
+                  En savoir plus <Arrow />
+                </span>
               </div>
             ))}
           </dl>
@@ -102,7 +117,7 @@ export default function ImpactPage() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="reveal">
             <Eyebrow>Sur le terrain</Eyebrow>
-            <h2 id="territoires-titre" className="text-3xl font-bold md:text-4xl">Du Congo à l&apos;Afrique</h2>
+            <h2 id="territoires-titre" className="scroll-mt-32 text-3xl font-bold md:text-4xl">Du Congo à l&apos;Afrique</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted">
               Plus de 10 localités couvertes au Congo, et un déploiement progressif sur le continent avec de premières
               ambassadrices au Togo.

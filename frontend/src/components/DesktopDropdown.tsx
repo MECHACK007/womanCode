@@ -60,7 +60,7 @@ export default function DesktopDropdown({ item }: { item: NavItem & { children: 
     >
       <Link
         href={item.path}
-        className={`flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-soft hover:text-brand ${active}`}
+        className={`flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-soft hover:text-brand group-data-[hero=true]/header:text-white/90 group-data-[hero=true]/header:hover:bg-white/15 group-data-[hero=true]/header:hover:text-white group-data-[hero=true]/header:group-hover:bg-white/15 group-data-[hero=true]/header:group-hover:text-white group-data-[hero=true]/header:group-focus-within:bg-white/15 group-data-[hero=true]/header:group-focus-within:text-white ${active}`}
       >
         {item.label}
         <Chevron className={`transition duration-300 ${rotate}`} />

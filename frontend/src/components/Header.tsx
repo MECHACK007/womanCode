@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import DesktopDropdown, { Chevron, ItemIcon } from "@/components/DesktopDropdown";
+import HeaderShell from "@/components/HeaderShell";
 import MobileMenu from "@/components/MobileMenu";
 import { nav } from "@/lib/site";
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur">
+    <HeaderShell>
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4">
         <Link href="/" aria-label="WomanCode, accueil" className="shrink-0">
-          <Image src="/img/logo.png" alt="WomanCode" width={375} height={260} priority sizes="90px" className="h-16 w-auto" />
+          {/* Logo couleur sur fond blanc ; texte blanc quand le header est posé sur le diaporama. */}
+          <Image src="/img/logo.png" alt="WomanCode" width={375} height={260} sizes="90px" className="h-16 w-auto group-data-[hero=true]/header:hidden" />
+          <Image src="/img/logo-white.png" alt="WomanCode" width={375} height={260} loading="eager" sizes="90px" className="hidden h-16 w-auto group-data-[hero=true]/header:block" />
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
@@ -17,7 +20,7 @@ export default function Header() {
             p.children ? (
               <DesktopDropdown key={p.label} item={{ ...p, children: p.children }} />
             ) : (
-              <Link key={p.path} href={p.path} className="rounded-full px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-soft hover:text-brand">
+              <Link key={p.path} href={p.path} className="rounded-full px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-soft hover:text-brand group-data-[hero=true]/header:text-white/90 group-data-[hero=true]/header:hover:bg-white/10 group-data-[hero=true]/header:hover:text-white">
                 {p.label}
               </Link>
             ),
@@ -36,7 +39,7 @@ export default function Header() {
           <MobileMenu>
             <summary
               aria-label="Ouvrir le menu"
-              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full ring-1 ring-black/10 [&::-webkit-details-marker]:hidden"
+              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full ring-1 ring-black/10 [&::-webkit-details-marker]:hidden group-data-[hero=true]/header:text-white group-data-[hero=true]/header:ring-white/40"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 7h16M4 12h16M4 17h16" className="group-open:hidden" />
@@ -91,6 +94,6 @@ export default function Header() {
           </MobileMenu>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
