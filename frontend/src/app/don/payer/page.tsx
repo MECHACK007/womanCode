@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import DonCheckout from "@/components/DonCheckout";
 import { AirtelLogo, MastercardLogo, MtnLogo, VisaLogo } from "@/components/PayLogos";
+import BackButton from "@/components/BackButton";
 
 export const metadata: Metadata = {
   title: "Faire un don — Paiement",
@@ -16,7 +16,7 @@ export default function PayerPage() {
         <div aria-hidden="true" className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
         <div aria-hidden="true" className="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-brand-light/25 blur-3xl" />
         <div className="relative mx-auto max-w-4xl text-center">
-          <Link href="/don" className="text-sm font-semibold text-white/70 hover:text-white">← Retour à la page don</Link>
+          <BackButton href="/don" light />
           <h1 className="mt-5 text-4xl font-extrabold leading-tight md:text-6xl">
             Donnez en quelques <span className="bg-gradient-to-r from-brand-light to-white bg-clip-text text-transparent">secondes.</span>
           </h1>

@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Poppins, Roboto } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Loader from "@/components/Loader";
+import NavTracker from "@/components/NavTracker";
+import ScrollButtons from "@/components/ScrollButtons";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -81,6 +84,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <ScrollButtons />
+        <Suspense fallback={null}>
+          <NavTracker />
+        </Suspense>
         <script
           type="application/ld+json"
           // Contenu 100 % statique contrôlé par nous, aucune donnée utilisateur (pas de risque XSS).

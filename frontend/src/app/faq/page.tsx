@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBanner, PageHero } from "@/components/ui";
+import BackButton from "@/components/BackButton";
+import { Arrow, Icon } from "@/components/ui";
 import { programmesPhares } from "@/lib/programmes";
 import { site } from "@/lib/site";
 
@@ -86,48 +87,127 @@ const jsonLd = {
   })),
 };
 
+// Questions regroupées par thème (index dans `questions`).
+const themes = [
+  { id: "womancode", titre: "WomanCode", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0", items: [0] },
+  { id: "programmes", titre: "Programmes et formations", icon: "M22 10 12 5 2 10l10 5 10-5Zm-16 2v5c3 2 9 2 12 0v-5", items: [1, 2, 3, 4, 5] },
+  { id: "engager", titre: "S'engager", icon: "M12 20s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9Z", items: [6, 7, 8] },
+  { id: "contact", titre: "Nous contacter", icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7", items: [9] },
+];
+
 export default function FaqPage() {
   return (
     <>
-      <PageHero
-        crumbs={[{ label: "La communauté", href: "/ambassadrices" }, { label: "FAQ" }]}
-        eyebrow="FAQ"
-        title="Questions"
-        highlight="fréquentes"
-        intro="Les réponses aux questions que l'on nous pose le plus souvent. Vous ne trouvez pas la vôtre ? Écrivez-nous."
-      />
-
-      <section aria-label="Questions et réponses" className="mx-auto max-w-3xl px-4 py-16 md:py-24">
-        <div className="space-y-4">
-          {questions.map((x, i) => (
-            <details key={x.q} open={i === 0} className="group rounded-2xl bg-soft ring-1 ring-black/5 open:bg-white open:shadow-lg">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-6 font-display text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                {x.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-brand ring-1 ring-brand/20 transition group-open:rotate-45 group-open:bg-brand group-open:text-white" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-              </summary>
-              <div className="px-6 pb-6 leading-relaxed text-muted">
-                <p>{x.texte}</p>
-                {x.lien && (
-                  <Link href={x.lien.href} className="mt-3 inline-block font-semibold text-brand hover:text-brand-dark">
-                    {x.lien.label} →
-                  </Link>
-                )}
-              </div>
-            </details>
-          ))}
+      {/* ================= HÉROS SOMBRE ================= */}
+      <section className="relative isolate -mt-20 overflow-hidden bg-ink pb-20 pt-36 text-white md:pb-24 md:pt-44">
+        <div aria-hidden="true" className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
+        <div aria-hidden="true" className="absolute -right-24 bottom-0 -z-10 h-96 w-96 rounded-full bg-brand-light/25 blur-3xl" />
+        <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10 opacity-30" />
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <BackButton href="/ambassadrices" light className="fade-up mb-8" style={{ "--d": "0.05s" } as React.CSSProperties} />
+            <p className="fade-up mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-brand-light" style={{ "--d": "0.12s" } as React.CSSProperties}>
+              <span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> FAQ
+            </p>
+            <h1 className="fade-up text-5xl font-extrabold leading-[1.05] sm:text-6xl lg:text-7xl" style={{ "--d": "0.2s" } as React.CSSProperties}>
+              Questions <span className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent">fréquentes.</span>
+            </h1>
+            <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-white/80" style={{ "--d": "0.35s" } as React.CSSProperties}>
+              Les réponses aux questions que l&apos;on nous pose le plus souvent. Vous ne trouvez pas la vôtre ? Écrivez-nous.
+            </p>
+          </div>
+          {/* Accès rapide aux thèmes */}
+          <nav aria-label="Thèmes" className="fade-up lg:col-span-5" style={{ "--d": "0.5s" } as React.CSSProperties}>
+            <ul className="grid grid-cols-2 gap-3">
+              {themes.map((t) => (
+                <li key={t.id}>
+                  <a href={`#${t.id}`} className="group flex h-full flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl transition hover:border-brand-light/50 hover:bg-white/15">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-brand-light transition group-hover:bg-brand-light group-hover:text-ink">
+                      <Icon d={t.icon} size={20} />
+                    </span>
+                    <span className="text-sm font-semibold leading-snug">{t.titre}</span>
+                    <span className="text-xs text-white/55">{t.items.length} question{t.items.length > 1 ? "s" : ""}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
-      <CtaBanner
-        title="Une autre question ?"
-        text="Notre équipe vous répond rapidement."
-        href="/contact"
-        cta="Nous contacter"
-      />
+      {/* ================= QUESTIONS ================= */}
+      <section aria-label="Questions et réponses" className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Colonne latérale (collante sur grand écran) */}
+          <aside className="order-last lg:order-none lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <p className="hidden text-xs font-bold uppercase tracking-[0.25em] text-brand lg:block">Sommaire</p>
+              <ul className="mt-5 hidden space-y-1 lg:block">
+                {themes.map((t) => (
+                  <li key={t.id}>
+                    <a href={`#${t.id}`} className="group flex items-center justify-between rounded-xl px-4 py-3 font-semibold text-ink/75 transition hover:bg-soft hover:text-ink">
+                      {t.titre}
+                      <span className="text-xs font-bold text-muted transition group-hover:text-brand">{String(t.items.length).padStart(2, "0")}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {/* Carte contact */}
+              <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white lg:mt-8">
+                <div aria-hidden="true" className="absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-brand/50 blur-3xl" />
+                <p className="font-display text-xl font-bold">Une autre question ?</p>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">Notre équipe vous répond rapidement.</p>
+                <a href={`mailto:${site.contact.email}`} className="mt-5 block break-words text-sm font-semibold text-brand-light hover:text-white">{site.contact.email}</a>
+                <a href={`tel:${site.contact.phone}`} className="mt-1 block text-sm font-semibold text-brand-light hover:text-white">{site.contact.phoneLabel}</a>
+                <Link href="/contact" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-light">
+                  Nous écrire <Arrow />
+                </Link>
+              </div>
+            </div>
+          </aside>
+
+          {/* Questions par thème */}
+          <div className="space-y-14 lg:col-span-8">
+            {themes.map((t) => (
+              <div key={t.id} id={t.id} className="scroll-mt-28">
+                <h2 className="mb-5 flex items-center gap-3 font-display text-2xl font-bold text-ink">
+                  <span className="gradient-brand grid h-10 w-10 place-items-center rounded-xl text-white">
+                    <Icon d={t.icon} size={20} />
+                  </span>
+                  {t.titre}
+                </h2>
+                <div className="space-y-3">
+                  {t.items.map((n) => {
+                    const x = questions[n]!;
+                    return (
+                      <details key={x.q} open={n === 0} className="group rounded-[1.5rem] bg-white ring-1 ring-black/5 transition open:shadow-2xl open:shadow-brand/10 open:ring-brand/25">
+                        <summary className="flex cursor-pointer list-none items-center gap-4 p-5 md:p-6 [&::-webkit-details-marker]:hidden">
+                          <span className="font-display text-sm font-bold text-brand/60 group-open:text-brand">{String(n + 1).padStart(2, "0")}</span>
+                          <span className="flex-1 font-display text-lg font-semibold text-ink">{x.q}</span>
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft text-brand transition duration-300 group-open:rotate-45 group-open:bg-brand group-open:text-white" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                              <path d="M12 5v14M5 12h14" />
+                            </svg>
+                          </span>
+                        </summary>
+                        <div className="px-5 pb-6 pl-[3.25rem] leading-relaxed text-muted md:px-6 md:pl-[3.75rem]">
+                          <p>{x.texte}</p>
+                          {x.lien && (
+                            <Link href={x.lien.href} className="group/l mt-4 inline-flex items-center gap-2 font-semibold text-brand hover:text-brand-dark">
+                              {x.lien.label}
+                              <span className="transition group-hover/l:translate-x-1"><Arrow /></span>
+                            </Link>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <script
         type="application/ld+json"

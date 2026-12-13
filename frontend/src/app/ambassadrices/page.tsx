@@ -7,6 +7,7 @@ import { Arrow, Icon } from "@/components/ui";
 import { wtm } from "@/lib/ambassadrices";
 import { getAmbassadrices } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
+import BackButton from "@/components/BackButton";
 
 // ISR : la liste des ambassadrices vient de l'admin, rafraîchie toutes les 5 minutes.
 export const revalidate = 300;
@@ -41,11 +42,21 @@ function Words({ text, start = 0, className = "" }: { text: string; start?: numb
   );
 }
 
-const tilt = ["-rotate-6 -translate-x-2", "rotate-3 translate-y-6", "rotate-[9deg] -translate-x-4"];
+// Éventail : la photo du milieu passe devant, les deux autres s'inclinent de chaque côté.
+const fanStyle = [
+  { cls: "-rotate-[9deg] w-36 sm:w-44", pos: { left: "0%", top: "24%", zIndex: 1 } },
+  { cls: "w-44 sm:w-52", pos: { left: "50%", top: "12%", zIndex: 3, translate: "-50% 0" } },
+  { cls: "rotate-[9deg] w-36 sm:w-44", pos: { right: "0%", top: "24%", zIndex: 2 } },
+];
 
 export default async function AmbassadricesPage() {
   const ambassadrices = await getAmbassadrices();
-  const fan = ambassadrices.filter((a) => a.image).slice(0, 3);
+  // Trois portraits ; la présidente est placée au milieu (au premier plan).
+  const avecPhoto = ambassadrices.filter((a) => a.image);
+  const estPresidente = (a: (typeof avecPhoto)[number]) => /pr[ée]sidente/i.test(getProfil(slugify(a.nom))?.titre ?? a.roleFr ?? "");
+  const presidente = avecPhoto.find(estPresidente);
+  const autres = avecPhoto.filter((a) => a !== presidente).slice(0, presidente ? 2 : 3);
+  const fan = presidente ? [autres[0], presidente, autres[1]].filter((a): a is (typeof avecPhoto)[number] => !!a) : autres;
 
   return (
     <>
@@ -55,11 +66,7 @@ export default async function AmbassadricesPage() {
         <div aria-hidden="true" className="absolute -bottom-32 right-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand-light/20 blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-36 md:pb-32 md:pt-44 lg:grid-cols-2">
           <div>
-            <nav aria-label="Fil d'Ariane" className="mb-8 text-sm text-white/60">
-              <Link href="/" className="hover:text-white">Accueil</Link>
-              <span className="mx-2" aria-hidden="true">/</span>
-              <span>La communauté</span>
-            </nav>
+            <BackButton href="/" light className="mb-8" />
             <Kicker light>La communauté</Kicker>
             <h1 className="text-[2.6rem] font-extrabold leading-[1.05] sm:text-6xl lg:text-7xl">
               <Words text="Nos" />
@@ -85,8 +92,8 @@ export default async function AmbassadricesPage() {
             {fan.map((a, i) => (
               <figure
                 key={a.nom}
-                className={`float-slow absolute w-40 overflow-hidden rounded-3xl bg-white p-1.5 shadow-2xl shadow-black/40 sm:w-48 ${tilt[i]}`}
-                style={{ left: `${i * 26 + 4}%`, top: `${[6, 24, 2][i]}%`, zIndex: i + 1, animationDelay: `${i * -2}s` }}
+                className={`float-slow absolute overflow-hidden rounded-3xl bg-white p-1.5 shadow-2xl shadow-black/40 ${fanStyle[i]!.cls}`}
+                style={{ ...fanStyle[i]!.pos, animationDelay: `${i * -2}s` }}
               >
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[1.1rem]">
                   <Image src={a.image!} alt={a.nom} fill sizes="200px" className="object-cover object-top" priority={i === 0} />
@@ -103,61 +110,114 @@ export default async function AmbassadricesPage() {
         </div>
       </section>
 
-      {/* ================= DEVISE ================= */}
-      <section aria-label="Devise" className="overflow-hidden border-b border-black/5 bg-white py-8">
-        <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 text-center font-display text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
-          <span className="text-ink">Oser être</span>
-          <span aria-hidden="true" className="text-brand">✦</span>
-          <span className="text-transparent [-webkit-text-stroke:2px_var(--color-brand)]">oser créer</span>
-          <span aria-hidden="true" className="text-brand">✦</span>
-          <span className="text-ink">oser inspirer</span>
-        </p>
-      </section>
-
-      {/* ================= RÉCIT ================= */}
-      <section aria-labelledby="wtm-titre" className="mx-auto max-w-6xl px-4 py-20 md:py-28">
-        <div className="grid items-center gap-12 lg:grid-cols-5 lg:gap-16">
-          <div className="reveal lg:col-span-2">
-            <div className="relative rounded-[2.5rem] bg-gradient-to-br from-soft to-white p-10 shadow-xl shadow-brand/10 ring-1 ring-black/5">
-              <div aria-hidden="true" className="absolute -right-4 -top-4 h-20 w-20 rounded-full bg-brand-light/30 blur-xl" />
-              <Image src="/assets/img/partner/wtm.png" alt="Google Women Techmakers" width={300} height={150} className="mx-auto h-auto w-full max-w-[260px]" />
-              <p className="mt-6 text-center text-sm font-semibold uppercase tracking-[0.18em] text-muted">Brazzaville · depuis 2023</p>
-            </div>
-          </div>
-          <div className="reveal lg:col-span-3">
-            <Kicker>{wtm.titre}</Kicker>
-            <h2 id="wtm-titre" className="text-3xl font-extrabold leading-tight md:text-5xl">{wtm.devise}</h2>
-            <p className="mt-6 text-lg leading-relaxed text-muted">{wtm.recit}</p>
+      {/* ================= DEVISE (bandeau défilant) ================= */}
+      <section aria-label="Devise : oser être, oser créer, oser inspirer" className="gradient-brand overflow-hidden py-5 text-white">
+        <div aria-hidden="true" className="marquee">
+          <div className="marquee-track [animation-duration:28s]">
+            {[0, 1].map((r) => (
+              <p key={r} className={`flex shrink-0 items-center gap-8 whitespace-nowrap pr-8 font-display text-2xl font-extrabold uppercase tracking-tight sm:text-4xl ${r ? "marquee-dup" : ""}`}>
+                {["Oser être", "Oser créer", "Oser inspirer", "Oser être", "Oser créer", "Oser inspirer"].map((m, k) => (
+                  <span key={k} className="flex items-center gap-8">
+                    <span className={k % 3 === 1 ? "text-transparent [-webkit-text-stroke:1.5px_#fff]" : ""}>{m}</span>
+                    <span className="text-ink/40">✦</span>
+                  </span>
+                ))}
+              </p>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================= LE PROGRAMME ================= */}
-      <section aria-labelledby="wtm-quoi" className="relative overflow-hidden bg-soft py-20 md:py-28">
+      {/* ================= LE RÉSEAU ================= */}
+      <section id="reseau" aria-labelledby="equipe-titre" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 md:py-28">
+        <div className="reveal flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <Kicker>Le réseau WomanCode</Kicker>
+            <h2 id="equipe-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
+              Les ambassadrices <span className="text-brand">WomanCode.</span>
+            </h2>
+            <p className="mt-4 text-lg text-muted">
+              Formées notamment par le programme Digi&apos;Elle, elles portent la mission WomanCode dans leurs villes,
+              au Congo et jusqu&apos;au Togo.
+            </p>
+          </div>
+          <Link href="/ambassadrices/toutes" className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-semibold text-ink ring-1 ring-black/10 transition hover:text-brand hover:ring-brand">
+            Voir toutes les ambassadrices <span className="transition group-hover:translate-x-1"><Arrow /></span>
+          </Link>
+        </div>
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {ambassadrices.map((a) => {
+            const p = getProfil(slugify(a.nom));
+            const presidente = /pr[ée]sidente/i.test(p?.titre ?? a.roleFr ?? "");
+            return (
+              <Link
+                key={a.nom}
+                href={`/ambassadrices/${slugify(a.nom)}`}
+                aria-label={`${p?.nom ?? a.nom} : découvrir son histoire`}
+                className="reveal group relative block aspect-[3/4] overflow-hidden rounded-[2rem] bg-ink shadow-[0_24px_60px_-24px_rgba(18,38,27,0.55)] outline-none ring-brand/60 transition-transform duration-500 hover:-translate-y-1.5 focus-visible:ring-4"
+              >
+                {a.image && (
+                  <Image src={a.image} alt={`Portrait de ${p?.nom ?? a.nom}`} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105" />
+                )}
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+                {presidente && (
+                  <span className="gradient-brand absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-[0.7rem] font-extrabold uppercase tracking-widest text-white shadow-lg">
+                    ★ À la tête du réseau
+                  </span>
+                )}
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white sm:p-7">
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold uppercase tracking-[0.14em] text-brand-light">{p?.titre ?? a.roleFr ?? "Ambassadrice WomanCode"}</span>
+                    <span className="mt-2 block font-display text-2xl font-extrabold leading-tight">{p?.nom ?? a.nom}</span>
+                    {p?.metier && <span className="mt-1.5 block text-sm leading-snug text-white/75">{p.metier.split(" · ")[0]}</span>}
+                  </span>
+                  <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-brand group-hover:text-white">
+                    <Arrow />
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ================= GOOGLE WOMEN TECHMAKERS : récit + programme ================= */}
+      <section aria-labelledby="wtm-titre" className="bg-soft py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="reveal grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <Kicker>Le programme</Kicker>
-              <h2 id="wtm-quoi" className="text-3xl font-extrabold md:text-5xl">{wtm.programme.titre}</h2>
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="reveal lg:col-span-5">
+              <div className="relative overflow-hidden rounded-[2.25rem] bg-white p-10 shadow-[0_40px_100px_-50px_rgba(18,38,27,0.45)] ring-1 ring-black/5">
+                <div aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-light/25 blur-2xl" />
+                <Image src="/assets/img/partner/wtm.png" alt="Google Women Techmakers" width={300} height={150} className="relative mx-auto h-auto w-full max-w-[240px]" />
+                <p className="mt-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-muted">Brazzaville · depuis 2023</p>
+                <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-black/5 pt-8 text-center">
+                  <div>
+                    <dt className="font-display text-2xl font-bold text-brand"><AnimatedNumber value={1000} suffix="+" /></dt>
+                    <dd className="mt-1 text-xs leading-snug text-muted">ambassadrices dans le monde</dd>
+                  </div>
+                  <div>
+                    <dt className="font-display text-2xl font-bold text-brand">1×</dt>
+                    <dd className="mt-1 text-xs leading-snug text-muted">activité par trimestre, au minimum</dd>
+                  </div>
+                  <div>
+                    <dt className="font-display text-2xl font-bold text-brand">2023</dt>
+                    <dd className="mt-1 text-xs leading-snug text-muted">Brazzaville rejoint le réseau</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
-            <div className="space-y-4 text-lg leading-relaxed text-muted">
-              {wtm.programme.texte.map((t) => (<p key={t}>{t}</p>))}
+            <div className="reveal lg:col-span-7">
+              <Kicker>{wtm.titre}</Kicker>
+              <h2 id="wtm-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">{wtm.devise}</h2>
+              <p className="mt-6 text-lg leading-relaxed text-muted">{wtm.recit}</p>
+              <div className="mt-8 rounded-[1.75rem] bg-white p-7 ring-1 ring-black/5">
+                <h3 className="font-display text-xl font-bold text-ink">{wtm.programme.titre}</h3>
+                <div className="mt-3 space-y-3 leading-relaxed text-muted">
+                  {wtm.programme.texte.map((t) => (<p key={t}>{t}</p>))}
+                </div>
+              </div>
             </div>
           </div>
-          <dl className="mt-14 grid gap-5 sm:grid-cols-3">
-            <div className="reveal rounded-3xl bg-white p-8 shadow-lg shadow-brand/5 ring-1 ring-black/5">
-              <dt className="font-display text-5xl font-extrabold text-brand"><AnimatedNumber value={1000} suffix="+" /></dt>
-              <dd className="mt-3 text-muted">ambassadrices dans le monde</dd>
-            </div>
-            <div className="reveal rounded-3xl bg-white p-8 shadow-lg shadow-brand/5 ring-1 ring-black/5">
-              <dt className="font-display text-5xl font-extrabold text-brand">1×</dt>
-              <dd className="mt-3 text-muted">activité de leadership par trimestre, au minimum</dd>
-            </div>
-            <div className="reveal gradient-brand rounded-3xl p-8 text-white shadow-lg shadow-brand/30">
-              <dt className="font-display text-5xl font-extrabold">2023</dt>
-              <dd className="mt-3 text-white/90">Brazzaville rejoint le réseau</dd>
-            </div>
-          </dl>
         </div>
       </section>
 
@@ -165,19 +225,20 @@ export default async function AmbassadricesPage() {
       <section aria-labelledby="actions-titre" className="mx-auto max-w-6xl px-4 py-20 md:py-28">
         <div className="reveal max-w-2xl">
           <Kicker>Sur le terrain</Kicker>
-          <h2 id="actions-titre" className="text-3xl font-extrabold md:text-5xl">Ce que je fais au Congo</h2>
+          <h2 id="actions-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
+            Ce que je fais <span className="text-brand">au Congo.</span>
+          </h2>
         </div>
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2">
+        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {wtm.actions.map((a, i) => (
-            <li key={a.texte} className="reveal group relative overflow-hidden rounded-[2rem] bg-soft p-8 ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/20 md:p-10">
-              <div aria-hidden="true" className="gradient-brand absolute inset-0 translate-y-full transition duration-500 group-hover:translate-y-0" />
-              <span aria-hidden="true" className="absolute right-6 top-2 font-display text-[6rem] font-extrabold leading-none text-brand/10 transition group-hover:text-white/20">{i + 1}</span>
-              <div className="relative">
-                <span className="gradient-brand grid h-14 w-14 place-items-center rounded-2xl text-white shadow-lg shadow-brand/30 transition group-hover:bg-white group-hover:[background:#fff] group-hover:text-brand">
+            <li key={a.texte} className="partner-tile reveal group relative flex flex-col rounded-[1.75rem] bg-white p-7 shadow-[0_20px_50px_-30px_rgba(18,38,27,0.4)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-brand/15">
+              <span className="flex items-center justify-between">
+                <span className="gradient-brand grid h-14 w-14 place-items-center rounded-2xl text-white shadow-lg shadow-brand/25 transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                   <Icon d={a.icon} size={26} />
                 </span>
-                <p className="mt-6 text-lg leading-relaxed text-ink/85 transition group-hover:text-white">{a.texte}</p>
-              </div>
+                <span className="font-display text-sm font-bold text-ink/25">0{i + 1}</span>
+              </span>
+              <p className="mt-6 leading-relaxed text-ink/85">{a.texte}</p>
             </li>
           ))}
         </ul>
@@ -204,54 +265,8 @@ export default async function AmbassadricesPage() {
         </div>
       </section>
 
-      {/* ================= LE RÉSEAU ================= */}
-      <section id="reseau" aria-labelledby="equipe-titre" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 md:py-28">
-        <div className="reveal max-w-2xl">
-          <Kicker>Le réseau WomanCode</Kicker>
-          <h2 id="equipe-titre" className="text-3xl font-extrabold md:text-5xl">Les ambassadrices WomanCode</h2>
-          <p className="mt-4 text-lg text-muted">
-            Formées notamment par le programme Digi&apos;Elle, elles portent la mission WomanCode dans leurs villes,
-            au Congo et jusqu&apos;au Togo.
-          </p>
-        </div>
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {ambassadrices.map((a) => {
-            const p = getProfil(slugify(a.nom));
-            const presidente = /pr[ée]sidente/i.test(p?.titre ?? a.roleFr ?? "");
-            return (
-              <Link
-                key={a.nom}
-                href={`/ambassadrices/${slugify(a.nom)}`}
-                aria-label={`${p?.nom ?? a.nom} : découvrir son histoire`}
-                className="reveal group relative block aspect-[3/4] overflow-hidden rounded-[2rem] bg-ink shadow-[0_24px_60px_-24px_rgba(18,38,27,0.55)] outline-none ring-brand/60 transition-transform duration-500 hover:-translate-y-1.5 focus-visible:ring-4"
-              >
-                {a.image && (
-                  <Image src={a.image} alt={`Portrait de ${p?.nom ?? a.nom}`} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105" />
-                )}
-                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
-                {presidente && (
-                  <span className="gradient-brand absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-[0.7rem] font-extrabold uppercase tracking-widest text-white shadow-lg">
-                    ★ À la tête du réseau
-                  </span>
-                )}
-                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white sm:p-7">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-brand-light">{p?.titre ?? a.roleFr ?? "Ambassadrice WomanCode"}</span>
-                    <span className="mt-2 block font-display text-2xl font-extrabold leading-tight">{p?.nom ?? a.nom}</span>
-                    {p?.metier && <span className="mt-1.5 block text-sm leading-snug text-white/75">{p.metier.split(" · ")[0]}</span>}
-                  </span>
-                  <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-brand group-hover:text-white">
-                    <Arrow />
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
       {/* ================= DEVENIR AMBASSADRICE ================= */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 md:pb-28">
+      <section className="mx-auto max-w-6xl px-4 py-20 md:py-28">
         <div className="gradient-brand relative isolate overflow-hidden rounded-[2.5rem] px-6 py-16 text-center text-white md:px-14 md:py-24">
           <div aria-hidden="true" className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-white/10" />
           <div aria-hidden="true" className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-white/10" />

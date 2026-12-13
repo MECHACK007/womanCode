@@ -6,6 +6,7 @@ import AnimatedNumber from "@/components/AnimatedNumber";
 import { Arrow, CtaBanner } from "@/components/ui";
 import { chiffres, getChiffre } from "@/lib/chiffres";
 import { programmesPhares } from "@/lib/programmes";
+import BackButton from "@/components/BackButton";
 
 export const dynamicParams = false;
 
@@ -60,13 +61,7 @@ export default async function ChiffrePage({ params }: { params: Promise<{ slug: 
 
         <div className="relative mx-auto grid min-h-[max(620px,88svh)] max-w-6xl items-center gap-12 px-4 pb-20 pt-32 lg:grid-cols-12">
           <div className="lg:col-span-7">
-          <nav aria-label="Fil d'Ariane" className="fade-up mb-10 text-sm text-white/60" style={{ "--d": "0.05s" } as React.CSSProperties}>
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <span className="mx-2 text-white/30">/</span>
-            <Link href="/impact" className="hover:text-white">Notre impact</Link>
-            <span className="mx-2 text-white/30">/</span>
-            <span className="text-white" aria-current="page">{fmt(c.valeur)}+</span>
-          </nav>
+          <BackButton href="/impact" light className="fade-up mb-10" style={{ "--d": "0.05s" } as React.CSSProperties} />
 
           <p className="fade-up text-xs font-bold uppercase tracking-[0.25em] text-brand-light" style={{ "--d": "0.1s" } as React.CSSProperties}>
             Chiffre {String(i + 1).padStart(2, "0")} / {String(chiffres.length).padStart(2, "0")}

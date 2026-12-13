@@ -3,6 +3,7 @@ import Link from "next/link";
 import AmbassadriceCard from "@/components/AmbassadriceCard";
 import { Arrow } from "@/components/ui";
 import { getAmbassadrices } from "@/lib/content";
+import BackButton from "@/components/BackButton";
 
 export const revalidate = 300;
 
@@ -21,13 +22,7 @@ export default async function ToutesLesAmbassadrices() {
         <div aria-hidden="true" className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
         <div aria-hidden="true" className="absolute -right-24 bottom-0 -z-10 h-96 w-96 rounded-full bg-brand-light/25 blur-3xl" />
         <div className="mx-auto max-w-6xl text-center">
-          <nav aria-label="Fil d'Ariane" className="mb-6 text-sm text-white/60">
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <span className="mx-2" aria-hidden="true">/</span>
-            <Link href="/ambassadrices" className="hover:text-white">Ambassadrices</Link>
-            <span className="mx-2" aria-hidden="true">/</span>
-            <span className="text-white">Toutes</span>
-          </nav>
+          <BackButton href="/ambassadrices" light className="mb-6" />
           <p className="mb-5 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-brand-light">
             <span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> Notre communauté
           </p>

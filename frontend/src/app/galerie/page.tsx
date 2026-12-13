@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Fragment } from "react";
+import Image from "next/image";
 import GalleryGrid from "@/components/GalleryGrid";
 import Pagination from "@/components/Pagination";
 import { CtaBanner } from "@/components/ui";
 import { getGalerie } from "@/lib/content";
+import BackButton from "@/components/BackButton";
 
 export const revalidate = 300;
 
@@ -31,7 +32,9 @@ function Words({ text, start = 0, className = "" }: { text: string; start?: numb
 }
 
 export default async function GaleriePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const toutes = await getGalerie();
+  // Une même photo saisie plusieurs fois dans l'administration n'apparaît qu'une fois.
+  const vues = new Set<string>();
+  const toutes = (await getGalerie()).filter((p) => !vues.has(p.image) && vues.add(p.image));
   const { page } = await searchParams;
   const total = Math.max(1, Math.ceil(toutes.length / PAR_PAGE));
   const courante = Math.min(total, Math.max(1, Math.floor(Number(page)) || 1));
@@ -42,33 +45,49 @@ export default async function GaleriePage({ searchParams }: { searchParams: Prom
       <section className="relative isolate -mt-20 overflow-hidden bg-ink px-4 pb-40 pt-36 text-white md:pb-48 md:pt-44">
         <div aria-hidden="true" className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
         <div aria-hidden="true" className="absolute -right-24 bottom-0 -z-10 h-96 w-96 rounded-full bg-brand-light/25 blur-3xl" />
-        <div className="mx-auto max-w-6xl">
-          <nav aria-label="Fil d'Ariane" className="mb-8 text-sm text-white/60">
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <span className="mx-2" aria-hidden="true">/</span>
-            <span className="text-white">Galerie</span>
-          </nav>
-          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-brand-light">
-            <span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> Galerie
-          </p>
-          <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.05] sm:text-6xl lg:text-7xl">
-            <Words text="La communauté WomanCode" />
-            <br />
-            <Words text="en images" start={3} className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent" />
-          </h1>
-          <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-white/80" style={{ "--d": "0.5s" } as React.CSSProperties}>
-            Formations, ateliers, conférences et moments partagés : découvrez WomanCode sur le terrain.
-          </p>
-          <p className="fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur" style={{ "--d": "0.7s" } as React.CSSProperties}>
-            {toutes.length} photo{toutes.length > 1 ? "s" : ""}
-          </p>
+        <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10 opacity-30" />
+        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <BackButton href="/" light className="mb-8" />
+            <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-brand-light">
+              <span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> Galerie
+            </p>
+            <h1 className="text-5xl font-extrabold leading-[1.05] sm:text-6xl lg:text-7xl">
+              <Words text="La communauté WomanCode" />
+              <br />
+              <Words text="en images." start={3} className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent" />
+            </h1>
+            <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-white/80" style={{ "--d": "0.5s" } as React.CSSProperties}>
+              Formations, ateliers, conférences et moments partagés : découvrez WomanCode sur le terrain.
+            </p>
+            <div className="fade-up mt-9 flex flex-wrap items-center gap-4" style={{ "--d": "0.65s" } as React.CSSProperties}>
+              <a href="#photos" className="gradient-brand group inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold text-white shadow-lg shadow-brand/30 transition hover:shadow-xl hover:shadow-brand/40">
+                Voir les photos
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition group-hover:translate-y-0.5"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>
+              </a>
+              <span className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold backdrop-blur-md">
+                <span className="font-display text-xl font-bold text-brand-light">{toutes.length}</span> photo{toutes.length > 1 ? "s" : ""} à découvrir
+              </span>
+            </div>
+          </div>
+
+          {/* Mosaïque d'aperçu */}
+          <div className="fade-up hidden lg:col-span-5 lg:block" style={{ "--d": "0.6s" } as React.CSSProperties} aria-hidden="true">
+            <div className="grid rotate-3 grid-cols-2 gap-3">
+              {toutes.slice(0, 4).map((p, i) => (
+                <div key={p.image} className={`relative overflow-hidden rounded-[1.5rem] border-4 border-white/10 shadow-2xl shadow-black/40 ${i % 2 === 1 ? "translate-y-8" : ""} ${i < 2 ? "aspect-[4/5]" : "aspect-square"}`}>
+                  <Image src={p.image} alt="" fill sizes="240px" className="object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="photos" aria-label="Photos" className="relative z-10 -mt-24 scroll-mt-28 px-4 pb-20 md:pb-28">
         <div className="mx-auto max-w-6xl">
-          <GalleryGrid key={courante} photos={photos} variant="masonry" />
-          <Pagination courante={courante} total={total} base="/galerie" anchor="#photos" />
+          <GalleryGrid key={courante} photos={photos} variant="mur" />
+          {total > 1 && <Pagination courante={courante} total={total} base="/galerie" anchor="#photos" />}
         </div>
       </section>
 

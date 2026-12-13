@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Arrow, Icon } from "@/components/ui";
 import { getAmbassadrices } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
+import BackButton from "@/components/BackButton";
 
 export const revalidate = 300;
 
@@ -55,9 +56,7 @@ export default async function AmbassadriceProfil({ params }: Props) {
         <div aria-hidden="true" className="absolute -left-40 top-10 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand/35 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-32 right-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand-light/20 blur-3xl" />
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-32 md:pb-28 md:pt-40">
-          <Link href="/ambassadrices" className="group inline-flex items-center gap-2 text-sm font-semibold text-brand-light hover:text-white">
-            <span className="transition group-hover:-translate-x-1"><Arrow left /></span> Retour aux ambassadrices
-          </Link>
+          <BackButton href="/ambassadrices" label="Retour aux ambassadrices" light />
           <div className="mt-8 grid items-center gap-12 lg:grid-cols-5">
             <div className="lg:col-span-2">
               <div className="relative mx-auto max-w-sm lg:max-w-none">

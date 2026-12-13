@@ -7,6 +7,7 @@ import ContactForm from "@/components/ContactForm";
 import { Arrow, Icon } from "@/components/ui";
 import { wtm } from "@/lib/ambassadrices";
 import { site } from "@/lib/site";
+import BackButton from "@/components/BackButton";
 
 export const metadata: Metadata = {
   title: "Faire un don",
@@ -18,10 +19,10 @@ export const metadata: Metadata = {
 // ---------- Données de la page ----------
 
 const usages = [
-  { titre: "Des sessions de formation", texte: "aux métiers du numérique pour les femmes et les jeunes filles.", href: "/impact/femmes-formees", icon: "M22 10 12 5 2 10l10 5 10-5Zm-16 2v5c3 2 9 2 12 0v-5" },
-  { titre: "Du matériel informatique", texte: "pour que chaque participante puisse pratiquer sur un ordinateur.", href: null, icon: "M4 5h16v10H4V5Zm-2 14h20M9 19l1-4h4l1 4" },
-  { titre: "Le Nana Digital Tour", texte: "et ses étapes dans de nouvelles villes du Congo.", href: "/impact/nana-digital-tour", icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
-  { titre: "Les futures ambassadrices", texte: "accompagnées pour porter le changement dans leurs communautés.", href: "/impact/ambassadrices", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" },
+  { titre: "Des sessions de formation", texte: "aux métiers du numérique pour les femmes et les jeunes filles.", href: "/impact/femmes-formees", cta: "Voir l'impact", icon: "M22 10 12 5 2 10l10 5 10-5Zm-16 2v5c3 2 9 2 12 0v-5" },
+  { titre: "Du matériel informatique", texte: "pour que chaque participante puisse pratiquer sur un ordinateur.", href: "#formulaire", cta: "Offrir du matériel", icon: "M4 5h16v10H4V5Zm-2 14h20M9 19l1-4h4l1 4" },
+  { titre: "Le Nana Digital Tour", texte: "et ses étapes dans de nouvelles villes du Congo.", href: "/impact/nana-digital-tour", cta: "Voir l'impact", icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+  { titre: "Les futures ambassadrices", texte: "accompagnées pour porter le changement dans leurs communautés.", href: "/impact/ambassadrices", cta: "Voir l'impact", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" },
 ];
 
 const facons = [
@@ -69,11 +70,7 @@ export default function DonPage() {
 
         <div className="relative mx-auto grid min-h-[max(700px,100svh)] max-w-6xl items-center gap-14 px-4 pb-20 pt-32 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <nav aria-label="Fil d'Ariane" className="fade-up mb-8 text-sm text-white/60" style={{ "--d": "0.05s" } as React.CSSProperties}>
-              <Link href="/" className="hover:text-white">Accueil</Link>
-              <span className="mx-2 text-white/30">/</span>
-              <span className="text-white" aria-current="page">Faire un don</span>
-            </nav>
+            <BackButton href="/" light className="fade-up mb-8" style={{ "--d": "0.05s" } as React.CSSProperties} />
             <p className="fade-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-md" style={{ "--d": "0.1s" } as React.CSSProperties}>
               <span className="heart-beat text-brand-light" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4A5.3 5.3 0 0 1 12 5.6a5.3 5.3 0 0 1 9.6 6C19.5 16.4 12 21 12 21Z" /></svg>
@@ -150,25 +147,23 @@ export default function DonPage() {
             const contenu = (
               <>
                 <span aria-hidden="true" className="gradient-brand absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100" />
-                <span aria-hidden="true" className="absolute right-5 top-3 font-display text-[5.5rem] font-bold leading-none text-brand/[0.08] transition group-hover:text-white/15">
-                  {i + 1}
-                </span>
-                <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand transition duration-500 group-hover:rotate-6 group-hover:bg-white/20 group-hover:text-white">
-                  <Icon d={u.icon} size={26} />
+                <span className="relative flex items-center justify-between">
+                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand transition duration-500 group-hover:rotate-6 group-hover:bg-white/20 group-hover:text-white">
+                    <Icon d={u.icon} size={26} />
+                  </span>
+                  <span className="font-display text-sm font-bold text-ink/25 transition group-hover:text-white/60">0{i + 1}</span>
                 </span>
                 <h3 className="relative mt-8 text-xl font-bold text-ink transition group-hover:text-white">{u.titre}</h3>
                 <p className="relative mt-2 flex-1 leading-relaxed text-muted transition group-hover:text-white/90">{u.texte}</p>
-                {u.href && (
-                  <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand transition group-hover:text-white">
-                    Voir l&apos;impact <span className="transition group-hover:translate-x-1"><Arrow /></span>
-                  </span>
-                )}
+                <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand transition group-hover:text-white">
+                  {u.cta} <span className="transition group-hover:translate-x-1"><Arrow /></span>
+                </span>
               </>
             );
-            const cls = "group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white p-8 ring-1 ring-black/5 transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25";
+            const cls = "group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_20px_50px_-30px_rgba(18,38,27,0.4)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25";
             return (
               <li key={u.titre} className="reveal">
-                {u.href ? <Link href={u.href} className={cls}>{contenu}</Link> : <div className={cls}>{contenu}</div>}
+                {u.href.startsWith("#") ? <a href={u.href} className={cls}>{contenu}</a> : <Link href={u.href} className={cls}>{contenu}</Link>}
               </li>
             );
           })}
@@ -234,7 +229,7 @@ export default function DonPage() {
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-80 w-80 rounded-full bg-white/10" />
           <div className="relative grid gap-10 p-6 md:p-10 lg:grid-cols-5 lg:gap-12 lg:p-12">
             <div className="text-white lg:col-span-2">
-              <Kicker light>Je soutiens WomanCode</Kicker>
+              <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-white/90"><span className="h-0.5 w-8 rounded-full bg-current" aria-hidden="true" /> Je soutiens WomanCode</p>
               <h2 id="form-titre" className="text-3xl font-bold leading-tight md:text-4xl">Faites-nous part de votre don.</h2>
               <p className="mt-4 leading-relaxed text-white/85">
                 Indiquez le type de don et, si vous le souhaitez, le montant envisagé. Notre équipe vous recontacte rapidement
@@ -259,12 +254,17 @@ export default function DonPage() {
                 </a>
               </div>
             </div>
-            <div className="rounded-[2rem] bg-white p-6 shadow-2xl md:p-8 lg:col-span-3">
+            <div className="rounded-[2rem] bg-white p-6 shadow-2xl md:p-10 lg:col-span-3">
+              <p className="font-display text-2xl font-bold text-ink">Votre proposition</p>
+              <p className="mt-2 text-muted">Tous les champs sont obligatoires, sauf le téléphone.</p>
+              <div className="mt-8">
               <ContactForm
+                bare
                 type="don"
                 placeholder="Ex. : je souhaite faire un don financier de… / offrir 3 ordinateurs portables / animer un atelier."
                 submitLabel="Envoyer ma proposition de don"
               />
+              </div>
             </div>
           </div>
         </div>

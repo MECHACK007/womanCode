@@ -168,6 +168,33 @@ html:not([data-loaded]) .fade-up { animation-play-state: paused; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
+/* ---------- Partenaires (accueil) : grille de points + bordure lumineuse qui tourne ---------- */
+@property --wc-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.dot-grid {
+  background-image: radial-gradient(rgb(31 157 85 / 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 70% 50%, #000 20%, transparent 70%);
+}
+.partner-tile { isolation: isolate; }
+.partner-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--wc-angle), transparent 0 55%, #7cc243 75%, #1f9d55 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s;
+  animation: wc-spin-angle 3.5s linear infinite;
+}
+.partner-tile:hover::before,
+.partner-tile:focus-visible::before { opacity: 1; }
+@keyframes wc-spin-angle { to { --wc-angle: 360deg; } }
+
 /* Accessibilité : focus visible et respect de la préférence « moins d'animations ». */
 :focus-visible {
   outline: 3px solid var(--color-brand-light);
@@ -245,15 +272,12 @@ html:not([data-loaded]) .word-cycle > span { animation-play-state: paused; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 
 /* Quatre verbes : contour au repos, rempli au survol, photo qui surgit. */
-.verb { color: transparent; -webkit-text-stroke: 1.5px rgb(18 38 27 / 0.35); transition: color 0.4s, -webkit-text-stroke-color 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.verb-row:hover .verb { color: var(--color-ink); -webkit-text-stroke-color: transparent; transform: translateX(12px); }
+.verb { color: var(--color-ink); transition: color 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.verb-row:hover .verb { color: var(--color-brand); transform: translateX(12px); }
 .verb-photo { opacity: 0; transform: translateY(-50%) scale(0.6) rotate(-8deg); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .verb-row:hover .verb-photo { opacity: 1; transform: translateY(-50%) scale(1) rotate(6deg); }
-@media (hover: none) { .verb { color: var(--color-ink); -webkit-text-stroke: 0; } }
 
 /* Rail horizontal sans barre de défilement visible. */
-.rail { scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
 
 /* Slogan géant en contour. */
 .slogan-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.35); }
@@ -340,3 +364,16 @@ html:not([data-loaded]) .door-leaf, html:not([data-loaded]) .door-img { animatio
 
 /* Carrousel de témoignages : barre de progression du défilement automatique */
 @keyframes tc-fill { from { width: 0 } to { width: 100% } }
+
+/* Grain très léger sur le héros, effet pellicule. */
+.hero-grain {
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Vidéo : bandes « cinéma » et repères qui apparaissent quand le cadre est en plein écran. */
+.sv-bar { height: calc(var(--p) * 2.25rem); }
+.sv-hud { opacity: calc(var(--p) * 1.4 - 0.4); }
+@media (prefers-reduced-motion: reduce) { .sv-hud { opacity: 1; } }

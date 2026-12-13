@@ -52,7 +52,7 @@ const engage = [
 const contactItems = [
   { title: "Email", value: site.contact.email, href: `mailto:${site.contact.email}`, icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7" },
   { title: "Téléphone", value: site.contact.phoneLabel, href: `tel:${site.contact.phone}`, icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
-  { title: "Adresse", value: `${site.contact.city}, ${site.contact.country}`, href: null, icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+  { title: "Adresse", value: `${site.contact.street}, ${site.contact.city}`, href: null, icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
 ];
 
 // Identifiant de la vidéo YouTube de présentation (ex. "dQw4w9WgXcQ").
@@ -70,9 +70,14 @@ function Arrow({ className = "" }: { className?: string }) {
 }
 
 // Sur-titre avec un trait dégradé, commun à toutes les sections.
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+function Eyebrow({ children, light = false, n }: { children: React.ReactNode; light?: boolean; n?: number }) {
   return (
     <p className={`mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] ${light ? "text-brand-light" : "text-brand"}`}>
+      {n !== undefined && (
+        <span aria-hidden="true" className={`font-display tabular-nums tracking-normal ${light ? "text-white/50" : "text-ink/35"}`}>
+          {String(n).padStart(2, "0")}
+        </span>
+      )}
       <span className="gradient-brand h-[3px] w-8 rounded-full" aria-hidden="true" />
       {children}
     </p>
@@ -101,52 +106,26 @@ const btnPrimary =
 const btnGhost =
   "inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-semibold text-ink ring-1 ring-black/10 transition hover:text-brand hover:ring-brand";
 
-// Chiffres clés sous le héros : pas de carte. Le bas de la photo se dissout
-// dans une brume floue (effet nuage), puis un filet discret sépare les deux zones.
-function StatsCloud() {
+// Chiffres clés intégrés en bas du héros, sur un bandeau vitré.
+function HeroStats() {
   return (
-    <section aria-label="WomanCode en chiffres" className="relative z-10 bg-white">
-      {/* Brume : flou d'arrière-plan en fondu, posé sur le bas du héros */}
-      <div aria-hidden="true" className="stats-mist pointer-events-none absolute inset-x-0 -top-24 h-24" />
-      {/* Volutes lumineuses qui dérivent lentement */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="cloud-puff left-[2%] top-6 h-36 w-[30rem] bg-brand-light/[0.13]" />
-        <span className="cloud-puff cloud-puff--slow left-[40%] top-16 h-32 w-[26rem] bg-brand/[0.08]" />
-        <span className="cloud-puff right-[0%] top-4 h-40 w-[28rem] bg-brand-light/[0.1]" style={{ animationDelay: "-9s" }} />
-      </div>
-
-      <div aria-hidden="true" className="relative mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-brand/30 to-transparent" />
-
-      <ul className="relative mx-auto grid max-w-6xl grid-cols-2 gap-y-10 px-4 pb-6 pt-10 md:pb-8 lg:grid-cols-4">
+    <div className="border-t border-white/10 bg-ink/45 backdrop-blur-xl">
+      <ul aria-label="WomanCode en chiffres" className="mx-auto grid max-w-6xl grid-cols-2 px-4 lg:grid-cols-4">
         {heroStats.map((s, i) => (
-          <li key={s.label} className="group relative">
-            {i > 0 && (
-              <span
-                aria-hidden="true"
-                className={`absolute inset-y-2 left-0 w-px bg-gradient-to-b from-transparent via-ink/10 to-transparent ${i === 2 ? "hidden lg:block" : ""}`}
-              />
-            )}
-            <Link href={s.href} className="block rounded-2xl px-3 py-2 transition hover:bg-white/70 sm:px-8">
-            <AnimatedNumber
-              value={s.value}
-              suffix="+"
-              className="block bg-gradient-to-br from-ink via-ink to-brand bg-clip-text font-display text-4xl font-bold tracking-tight text-transparent md:text-6xl"
-            />
-            <p className="mt-2 flex items-center gap-2 font-semibold text-ink">
-              <span className="text-brand transition group-hover:scale-110">
-                <Icon d={s.icon} size={18} />
+          <li key={s.label} className={`${i % 2 === 1 ? "border-l border-white/10" : ""} ${i === 2 ? "lg:border-l lg:border-white/10" : ""} ${i > 1 ? "max-lg:border-t max-lg:border-white/10" : ""}`}>
+            <Link href={s.href} className="group flex items-center gap-4 px-3 py-5 transition hover:bg-white/5 sm:px-6 lg:py-7">
+              <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-brand-light ring-1 ring-white/15 transition duration-300 group-hover:bg-brand-light group-hover:text-ink sm:grid">
+                <Icon d={s.icon} size={22} />
               </span>
-              {s.label}
-            </p>
-            <p className="mt-0.5 text-sm text-muted">{s.detail}</p>
-            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand opacity-0 transition duration-300 group-hover:translate-x-1 group-hover:opacity-100 max-lg:opacity-100">
-              En savoir plus <Arrow />
-            </span>
+              <span className="min-w-0">
+                <AnimatedNumber value={s.value} suffix="+" className="block font-display text-3xl font-bold tracking-tight md:text-4xl" />
+                <span className="mt-0.5 block text-sm text-white/65 transition group-hover:text-white">{s.label}</span>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -158,7 +137,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ================= HÉROS : DIAPORAMA ================= */}
-      <HeroSlider slides={slides}>
+      <HeroSlider slides={slides} footer={<HeroStats />}>
         <div className="max-w-3xl">
           <p
             className="fade-up mb-7 [@media(max-height:820px)]:mb-4 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur-md"
@@ -191,26 +170,27 @@ export default async function HomePage() {
         </div>
       </HeroSlider>
 
-      {/* ================= CHIFFRES (sous le héros, effet nuage) ================= */}
-      <StatsCloud />
-
       {/* ================= À PROPOS : texte + trois photos ================= */}
       <section id="a-propos" aria-labelledby="a-propos-titre" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 md:py-32">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Texte */}
-          <div className="reveal lg:col-span-5">
-            <Eyebrow>À propos</Eyebrow>
-            <h2 id="a-propos-titre" className="text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
-              Une association au service des <span className="text-brand">femmes du numérique</span>.
+          <div className="reveal lg:col-span-6">
+            <Eyebrow n={1}>À propos</Eyebrow>
+            <h2 id="a-propos-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
+              Au service des <span className="text-brand">femmes du numérique</span>.
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-muted">
               Née à Brazzaville en 2019, WomanCode forme, inspire et connecte les femmes et les jeunes filles aux métiers
               du numérique, de l&apos;innovation et de l&apos;entrepreneuriat.
             </p>
-            <p className="mt-4 text-lg leading-relaxed text-muted">
-              Notre conviction : l&apos;inclusion numérique des femmes est un levier décisif pour l&apos;autonomie
-              économique, le développement du Congo et celui de toute l&apos;Afrique.
-            </p>
+            <blockquote className="relative mt-8 rounded-2xl bg-soft py-6 pl-8 pr-6">
+              <span aria-hidden="true" className="gradient-brand absolute inset-y-5 left-0 w-1 rounded-full" />
+              <p className="font-display text-lg font-semibold leading-snug text-ink">
+                « L&apos;inclusion numérique des femmes est un levier décisif pour l&apos;autonomie économique, le
+                développement du Congo et celui de toute l&apos;Afrique. »
+              </p>
+              <footer className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-brand">Notre conviction</footer>
+            </blockquote>
             <Link href="/a-propos" className="group mt-9 inline-flex items-center gap-3 font-semibold text-ink">
               <span className="border-b-2 border-brand pb-0.5 transition group-hover:text-brand">Voir plus</span>
               <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-white transition duration-300 group-hover:translate-x-1 group-hover:bg-brand">
@@ -220,16 +200,36 @@ export default async function HomePage() {
           </div>
 
           {/* Trois photos : une haute, deux décalées */}
-          <div className="reveal lg:col-span-7">
+          <div className="reveal relative lg:col-span-6">
+            {/* Badge circulaire qui tourne */}
+            <div aria-hidden="true" className="absolute -right-2 -top-10 z-10 hidden h-28 w-28 rounded-full bg-white shadow-xl shadow-ink/10 sm:block">
+              <svg viewBox="0 0 100 100" className="spin-slow h-full w-full">
+                <defs>
+                  <path id="badge-cercle" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
+                </defs>
+                <text className="fill-ink text-[8.5px] font-bold uppercase">
+                  <textPath href="#badge-cercle" textLength="230" lengthAdjust="spacing">Elle code · Elle ose · Depuis 2019 ·</textPath>
+                </text>
+              </svg>
+              <span className="gradient-brand absolute inset-[31%] grid place-items-center rounded-full text-white">
+                <Icon d="M12 20s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9Z" size={18} />
+              </span>
+            </div>
+            {/* Carte chiffre flottante */}
+            <div className="float-slow absolute -bottom-8 left-4 z-10 hidden items-center gap-4 rounded-2xl bg-white p-4 pr-6 shadow-2xl shadow-ink/15 ring-1 ring-black/5 sm:flex lg:-left-10">
+              <span className="gradient-brand grid h-12 w-12 place-items-center rounded-xl text-white">
+                <Icon d="M22 10 12 5 2 10l10 5 10-5Zm-16 2v5c3 2 9 2 12 0v-5" size={22} />
+              </span>
+              <span>
+                <AnimatedNumber value={2500} suffix="+" className="block font-display text-2xl font-bold tracking-tight text-ink" />
+                <span className="block text-sm text-muted">femmes formées depuis 2019</span>
+              </span>
+            </div>
             <div className="grid grid-cols-2 gap-4 sm:gap-5">
               <div className="group relative row-span-2 overflow-hidden rounded-[2rem]">
                 <div className="relative h-full min-h-[22rem] sm:min-h-[30rem]">
                   <Image src="/assets/img/community/formation.jpg" alt="Des participantes WomanCode en séance de formation" fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover transition duration-700 ease-out group-hover:scale-105" />
                 </div>
-                <p className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-ink backdrop-blur sm:text-sm">
-                  <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-                  Depuis 2019
-                </p>
               </div>
               <div className="group relative mt-10 overflow-hidden rounded-[2rem]">
                 <div className="relative aspect-[4/3] h-full">
@@ -252,8 +252,8 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <Eyebrow>Notre mission</Eyebrow>
-              <h2 id="mission-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">Former, inspirer, connecter, transformer.</h2>
+              <Eyebrow n={2}>Notre mission</Eyebrow>
+              <h2 id="mission-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">Former, inspirer, connecter, transformer.</h2>
             </div>
             <p className="max-w-sm text-muted">Quatre verbes qui guident chacune de nos actions, de la salle de classe jusqu&apos;aux opportunités professionnelles.</p>
           </div>
@@ -270,8 +270,7 @@ export default async function HomePage() {
                 <div className="gradient-brand relative grid h-40 w-40 place-items-center rounded-full text-center text-white shadow-2xl shadow-brand/40 ring-8 ring-white sm:h-48 sm:w-48">
                   <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-brand-light/20 [animation-duration:3s]" />
                   <div className="relative px-4">
-                    <Image src="/img/logo-white.png" alt="WomanCode" width={375} height={260} sizes="110px" className="mx-auto h-auto w-24 brightness-0 invert sm:w-28" />
-                    <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white/85 sm:text-xs">Une association</p>
+                    <Image src="/img/logo-white.png" alt="WomanCode" width={375} height={260} sizes="130px" className="mx-auto h-auto w-28 brightness-0 invert sm:w-32" />
                   </div>
                 </div>
               </div>
@@ -282,7 +281,7 @@ export default async function HomePage() {
               return (
                 <article
                   key={p.title}
-                  className={`reveal group relative rounded-[1.75rem] bg-white p-7 ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand/15 hover:ring-brand/30 ${
+                  className={`partner-tile reveal group relative rounded-[1.75rem] bg-white p-7 lg:self-stretch ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand/15 hover:ring-brand/30 ${
                     gauche ? "lg:col-start-1 lg:text-right" : "lg:col-start-3"
                   } ${i % 2 === 0 ? "lg:row-start-1" : "lg:row-start-2"}`}
                 >
@@ -293,7 +292,7 @@ export default async function HomePage() {
                   >
                     <span className={`absolute -top-[5px] h-2 w-2 rounded-full bg-brand ${gauche ? "-right-1" : "-left-1"}`} />
                   </span>
-                  <div className={`flex items-center gap-4 ${gauche ? "lg:flex-row-reverse" : ""}`}>
+                  <div className={`relative flex items-center gap-4 ${gauche ? "lg:flex-row-reverse" : ""}`}>
                     <span className="gradient-brand grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-lg shadow-brand/25 transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                       <Icon d={p.icon} size={26} />
                     </span>
@@ -302,7 +301,7 @@ export default async function HomePage() {
                       <h3 className="text-2xl font-bold text-ink">{p.title}</h3>
                     </div>
                   </div>
-                  <p className="mt-4 leading-relaxed text-muted">{p.text}</p>
+                  <p className="relative mt-4 leading-relaxed text-muted">{p.text}</p>
                 </article>
               );
             })}
@@ -322,8 +321,8 @@ export default async function HomePage() {
       <section aria-labelledby="programmes-titre" className="mx-auto max-w-6xl px-4 py-24 md:py-32">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <Eyebrow>Nos programmes</Eyebrow>
-            <h2 id="programmes-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">Un parcours pour chaque étape.</h2>
+            <Eyebrow n={3}>Nos programmes</Eyebrow>
+            <h2 id="programmes-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">Un parcours pour chaque étape.</h2>
           </div>
           <Link href="/programmes" className={btnGhost}>
             Tous les programmes <Arrow />
@@ -370,8 +369,8 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <Eyebrow light>Notre impact</Eyebrow>
-              <h2 id="impact-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">
+              <Eyebrow light n={4}>Notre impact</Eyebrow>
+              <h2 id="impact-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
                 Derrière chaque chiffre, <span className="text-brand-light">une histoire</span>.
               </h2>
             </div>
@@ -383,8 +382,8 @@ export default async function HomePage() {
           <div className="mt-14 grid gap-5 lg:grid-cols-3 lg:grid-rows-2">
             {/* Grande carte (cliquable) */}
             <Link href="/impact/femmes-formees" className="reveal group relative overflow-hidden rounded-[2rem] ring-1 ring-white/10 transition hover:ring-brand-light/50 lg:row-span-2">
-              <Image src="/assets/img/community/classe.jpg" alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover opacity-45 transition duration-700 group-hover:scale-105 group-hover:opacity-55" />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+              <Image src="/assets/img/community/classe.jpg" alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-80" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/5" />
               <div className="relative flex h-full min-h-[22rem] flex-col justify-end p-8">
                 <AnimatedNumber value={2500} suffix="+" className="font-display text-6xl font-bold tracking-tight text-brand-light md:text-7xl" />
                 <p className="mt-3 text-xl font-semibold">femmes et jeunes filles formées</p>
@@ -433,12 +432,66 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ================= PARTENAIRES : en-tête + bandeau défilant en couleurs ================= */}
+      <section id="partenaires" aria-labelledby="partenaires-titre" className="relative isolate scroll-mt-24 overflow-hidden py-24 md:py-32">
+        <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10" />
+        <div aria-hidden="true" className="absolute -right-24 top-1/3 -z-10 h-80 w-80 rounded-full bg-brand-light/20 blur-3xl" />
+        <div className="reveal mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Eyebrow n={5}>Ils nous font confiance</Eyebrow>
+            <h2 id="partenaires-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
+              Ensemble, on va <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">plus loin.</span>
+            </h2>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+              Institutions, réseaux tech et entreprises s&apos;engagent à nos côtés pour former, équiper et accompagner les
+              femmes du numérique.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
+            <Link href="/partenaires#devenir-partenaire" className={btnPrimary}>
+              Devenir partenaire <Arrow className="transition group-hover:translate-x-1" />
+            </Link>
+            <Link href="/partenaires" className={btnGhost}>
+              Nos partenaires
+            </Link>
+          </div>
+        </div>
+
+        {/* Bandeau : la liste est répétée pour remplir les grands écrans, puis doublée pour une boucle sans à-coup. */}
+        <div className="marquee mt-16 overflow-hidden py-4">
+          <ul className="marquee-track gap-6 pr-6 [animation-duration:40s]">
+            {[0, 1, 2, 3].flatMap((r) =>
+              partenaires.map((p) => {
+                const dup = r > 0;
+                const carte = (
+                  <>
+                    <Image src={p.image!} alt={dup ? "" : p.nom} width={200} height={100} className="max-h-12 w-auto max-w-[8.5rem] object-contain sm:max-h-[4.5rem] sm:max-w-[11rem] transition duration-500 group-hover:scale-110" />
+                    <span className="absolute inset-x-0 bottom-3 text-center text-[0.65rem] font-bold uppercase tracking-[0.18em] text-brand opacity-0 transition duration-300 group-hover:opacity-100">{p.nom}</span>
+                  </>
+                );
+                const cls =
+                  "partner-tile group relative grid h-24 w-44 place-items-center rounded-[1.5rem] bg-white px-5 sm:h-32 sm:w-60 sm:rounded-[1.75rem] sm:px-6 shadow-[0_10px_30px_-18px_rgba(18,38,27,0.35)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand/15";
+                return (
+                  <li key={`${p.nom}-${r}`} className={dup ? "marquee-dup" : ""} aria-hidden={dup || undefined}>
+                    {p.lien ? (
+                      <a href={p.lien} target="_blank" rel="noopener noreferrer" tabIndex={dup ? -1 : undefined} className={cls}>{carte}</a>
+                    ) : (
+                      <div className={cls}>{carte}</div>
+                    )}
+                  </li>
+                );
+              }),
+            )}
+          </ul>
+        </div>
+      </section>
+
       {/* ================= S'ENGAGER : trois cartes photo ================= */}
       <section aria-labelledby="engager-titre" className="mx-auto max-w-6xl px-4 py-24 md:py-32">
         <div className="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <Eyebrow>S&apos;engager</Eyebrow>
-            <h2 id="engager-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">
+            <Eyebrow n={6}>S&apos;engager</Eyebrow>
+            <h2 id="engager-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
               Choisissez votre <span className="text-brand">façon d&apos;agir</span>.
             </h2>
           </div>
@@ -494,8 +547,8 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <Eyebrow light>Notre communauté</Eyebrow>
-              <h2 id="ambassadrices-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">
+              <Eyebrow light n={7}>Notre communauté</Eyebrow>
+              <h2 id="ambassadrices-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
                 Elles portent <span className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent">la mission.</span>
               </h2>
               <p className="mt-4 max-w-xl text-lg text-white/70">Des femmes engagées qui portent la vision de WomanCode dans leur communauté.</p>
@@ -547,8 +600,8 @@ export default async function HomePage() {
       <section id="temoignages" aria-labelledby="temoignages-titre" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 md:py-32">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <Eyebrow>Témoignages</Eyebrow>
-            <h2 id="temoignages-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">Elles racontent leur parcours.</h2>
+            <Eyebrow n={8}>Témoignages</Eyebrow>
+            <h2 id="temoignages-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">Elles racontent leur parcours.</h2>
           </div>
           <Link href="/temoignages" className={btnGhost}>
             Tous les témoignages <Arrow />
@@ -563,8 +616,8 @@ export default async function HomePage() {
       <section id="galerie" aria-labelledby="galerie-titre" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 md:pb-32">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <Eyebrow>Galerie</Eyebrow>
-            <h2 id="galerie-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">
+            <Eyebrow n={9}>Galerie</Eyebrow>
+            <h2 id="galerie-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">
               WomanCode <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">en images.</span>
             </h2>
             <p className="mt-4 max-w-xl text-lg text-muted">Cliquez sur une photo pour l&apos;agrandir et revivre les moments forts de la communauté.</p>
@@ -578,26 +631,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ================= PARTENAIRES (bandeau défilant) ================= */}
-      <section aria-labelledby="partenaires" className="scroll-mt-24 border-y border-black/5 bg-white py-14">
-        <h2 id="partenaires" className="text-center text-xs font-bold uppercase tracking-[0.25em] text-muted">Ils nous font confiance</h2>
-        <div className="marquee mt-10 overflow-hidden">
-          <ul className="marquee-track items-center gap-16 px-8">
-            {[...partenaires, ...partenaires].map((p, i) => (
-              <li key={`${p.nom}-${i}`} className={i >= partenaires.length ? "marquee-dup" : ""} aria-hidden={i >= partenaires.length || undefined}>
-                <Image src={p.image!} alt={p.nom} width={160} height={80} className="h-14 w-auto object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* ================= ACTUALITÉS ================= */}
       <section aria-labelledby="actus-titre" className="mx-auto max-w-6xl px-4 py-24 md:py-32">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <Eyebrow>Actualités</Eyebrow>
-            <h2 id="actus-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">Ce qui se passe chez WomanCode.</h2>
+            <Eyebrow n={10}>Actualités</Eyebrow>
+            <h2 id="actus-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">Ce qui se passe chez WomanCode.</h2>
           </div>
           <Link href="/actualites" className={btnGhost}>
             Toutes les actualités <Arrow />
@@ -608,6 +647,9 @@ export default async function HomePage() {
             <Link key={a.slug} href={`/actualites/${a.slug}`} className="reveal group flex flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-ink/10">
               <div className="relative aspect-[16/10] overflow-hidden bg-brand/10">
                 {a.image && <Image src={a.image} alt="" fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />}
+                <span aria-hidden="true" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-brand group-hover:text-white">
+                  <Arrow />
+                </span>
               </div>
               <div className="flex flex-1 flex-col p-6">
                 {a.datePub && (
@@ -615,7 +657,7 @@ export default async function HomePage() {
                     {new Date(a.datePub).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
                   </p>
                 )}
-                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink group-hover:text-brand">{a.titreFr}</h3>
+                <h3 className="mt-2 font-display text-lg font-bold leading-snug text-ink transition group-hover:text-brand">{a.titreFr}</h3>
                 {a.extraitFr && <p className="mt-2 line-clamp-2 text-muted">{a.extraitFr}</p>}
                 <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-brand">
                   Lire l&apos;article <Arrow className="transition group-hover:translate-x-1" />
@@ -626,19 +668,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ================= SOUTIEN ================= */}
+      {/* ================= SOUTIEN : texte à gauche, photo du don à droite ================= */}
       <section aria-labelledby="soutien-titre" className="mx-auto max-w-6xl px-4 pb-24 md:pb-32">
-        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-ink px-6 py-20 text-center text-white md:px-14 md:py-24">
-          <Image src="/assets/img/schedule/03.jpg" alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="-z-10 object-cover opacity-25" />
-          <div aria-hidden="true" className="gradient-brand absolute inset-0 -z-10 opacity-80 mix-blend-multiply" />
+        <div className="relative isolate grid overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-dark via-brand to-brand-light text-white shadow-2xl shadow-brand/25 lg:grid-cols-2">
           <div aria-hidden="true" className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-white/10" />
-          <div aria-hidden="true" className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-white/10" />
-          <div className="reveal mx-auto max-w-3xl">
-            <h2 id="soutien-titre" className="text-4xl font-bold leading-tight md:text-6xl">Votre soutien peut ouvrir une porte.</h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/90">
-              Bénéficiaire, ambassadrice, partenaire ou donatrice : il y a une place pour vous dans WomanCode.
+          <div aria-hidden="true" className="absolute -bottom-24 left-1/3 -z-10 h-72 w-72 rounded-full bg-white/10" />
+          <div className="reveal px-7 py-14 md:px-14 md:py-20">
+            <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] text-white/85">
+              <span aria-hidden="true" className="h-[3px] w-8 rounded-full bg-white/70" />
+              Soutenir WomanCode
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-4">
+            <h2 id="soutien-titre" className="text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-[3.5rem]">Votre soutien peut ouvrir une porte.</h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/90">
+              Chaque contribution finance des formations et du matériel pour les femmes et les jeunes filles au Congo.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
               <Link href="/don" className="group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 font-semibold text-brand-dark shadow-lg transition hover:bg-ink hover:text-white">
                 Faire un don <Arrow className="transition group-hover:translate-x-1" />
               </Link>
@@ -647,38 +691,80 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+          {/* Photo du don (le texte imprimé à gauche de l'affiche est recadré) */}
+          <div className="relative min-h-[20rem] lg:min-h-full">
+            <Image src="/assets/img/community/don.jpg" alt="Des jeunes filles sourient devant un ordinateur pendant une formation WomanCode" fill sizes="(min-width: 1024px) 576px, 100vw" className="object-cover object-right" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-brand/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-brand/70 lg:via-transparent" />
+          </div>
         </div>
       </section>
 
-      {/* ================= CONTACT ================= */}
+      {/* ================= CONTACT : panneau sombre + formulaire ================= */}
       <section id="contact" aria-labelledby="contact-titre" className="scroll-mt-24 bg-soft py-24 md:py-32">
-        <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 lg:grid-cols-5">
-          <div className="reveal lg:col-span-2">
-            <Eyebrow>Contact</Eyebrow>
-            <h2 id="contact-titre" className="text-4xl font-bold leading-[1.1] md:text-5xl">Parlons ensemble.</h2>
-            <p className="mt-5 text-lg text-muted">
-              Une question, une idée de partenariat ou l&apos;envie de nous rejoindre ? Écrivez-nous, nous vous répondons rapidement.
-            </p>
-            <ul className="mt-10 space-y-4">
-              {contactItems.map((c) => (
-                <li key={c.title} className="flex items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-black/5">
-                  <span className="gradient-brand grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white">
-                    <Icon d={c.icon} size={22} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">{c.title}</p>
-                    {c.href ? (
-                      <a href={c.href} className="break-words font-medium text-ink transition hover:text-brand">{c.value}</a>
-                    ) : (
-                      <p className="font-medium text-ink">{c.value}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="reveal lg:col-span-3">
-            <ContactForm />
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="reveal grid overflow-hidden rounded-[2.5rem] bg-white shadow-[0_40px_100px_-40px_rgba(18,38,27,0.35)] ring-1 ring-black/5 lg:grid-cols-12">
+            {/* Panneau d'informations */}
+            <div className="relative isolate overflow-hidden bg-ink p-8 text-white md:p-12 lg:col-span-5">
+              <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-brand/40 blur-3xl" />
+              <div aria-hidden="true" className="absolute -bottom-28 -left-16 -z-10 h-72 w-72 rounded-full bg-brand-light/20 blur-3xl" />
+              <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10 opacity-40" />
+
+              <Eyebrow light n={11}>Contact</Eyebrow>
+              <h2 id="contact-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
+                Parlons <span className="bg-gradient-to-r from-brand-light to-[#c5eb8a] bg-clip-text text-transparent">ensemble.</span>
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-white/70">
+                Une question, une idée de partenariat ou l&apos;envie de nous rejoindre ? Écrivez-nous, nous vous répondons rapidement.
+              </p>
+
+              <ul className="mt-10 space-y-3">
+                {contactItems.map((c) => {
+                  const contenu = (
+                    <>
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-brand-light ring-1 ring-white/15 transition duration-300 group-hover:bg-brand-light group-hover:text-ink">
+                        <Icon d={c.icon} size={22} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/50">{c.title}</span>
+                        <span className="mt-0.5 block break-words font-medium text-white">{c.value}</span>
+                      </span>
+                      {c.href && (
+                        <span aria-hidden="true" className="text-white/40 transition duration-300 group-hover:translate-x-1 group-hover:text-brand-light">
+                          <Arrow />
+                        </span>
+                      )}
+                    </>
+                  );
+                  const cls = "group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition";
+                  return (
+                    <li key={c.title}>
+                      {c.href ? (
+                        <a href={c.href} className={`${cls} hover:border-brand-light/40 hover:bg-white/[0.08]`}>{contenu}</a>
+                      ) : (
+                        <div className={cls}>{contenu}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <p className="mt-10 flex items-center gap-3 border-t border-white/10 pt-6 text-sm text-white/60">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-light opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-light" />
+                </span>
+                {site.contact.city}, {site.contact.country}
+              </p>
+            </div>
+
+            {/* Formulaire */}
+            <div className="p-8 md:p-12 lg:col-span-7">
+              <p className="font-display text-2xl font-bold text-ink">Envoyez-nous un message</p>
+              <p className="mt-2 text-muted">Tous les champs sont obligatoires, sauf le téléphone.</p>
+              <div className="mt-8">
+                <ContactForm bare />
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 
 // Petits composants partagés par les pages intérieures.
 
@@ -36,7 +37,7 @@ export function Icon({ d, size = 24 }: { d: string; size?: number }) {
 
 type Crumb = { label: string; href?: string };
 
-// En-tête clair des pages intérieures : fil d'Ariane, sur-titre, titre (dernier mot en dégradé), intro.
+// En-tête clair des pages intérieures : bouton retour, sur-titre, titre (dernier mot en dégradé), intro.
 export function PageHero({
   crumbs,
   eyebrow,
@@ -56,19 +57,7 @@ export function PageHero({
     <section className="relative overflow-hidden bg-gradient-to-b from-soft to-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-light/15 blur-3xl" />
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
-        <nav aria-label="Fil d'Ariane" className="mb-6 text-sm text-muted">
-          <Link href="/" className="hover:text-brand">Accueil</Link>
-          {crumbs.map((c, i) => (
-            <span key={c.label}>
-              <span className="mx-2" aria-hidden="true">/</span>
-              {c.href ? (
-                <Link href={c.href} className="hover:text-brand">{c.label}</Link>
-              ) : (
-                <span className={i === crumbs.length - 1 ? "text-ink" : ""}>{c.label}</span>
-              )}
-            </span>
-          ))}
-        </nav>
+        <BackButton href={[...crumbs].reverse().find((c) => c.href)?.href ?? "/"} className="mb-8" />
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] text-ink sm:text-5xl">
           {title}

@@ -29,7 +29,7 @@ export default function GalleryGrid({
   moreCount = 0,
 }: {
   photos: GalleryPhoto[];
-  variant?: "bento" | "masonry";
+  variant?: "bento" | "masonry" | "mur";
   moreHref?: string;
   moreCount?: number;
 }) {
@@ -91,6 +91,20 @@ export default function GalleryGrid({
                 ) : (
                   <Tile p={p} onOpen={(el) => openAt(i, el)} fill />
                 )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : variant === "mur" ? (
+        <ul className="grid grid-flow-dense auto-rows-[9.5rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] sm:grid-cols-3 sm:gap-4 lg:auto-rows-[15rem] lg:grid-cols-4">
+          {photos.map((p, i) => {
+            // Motif de 6 photos = 12 cases : remplit exactement 2, 3 ou 4 colonnes, sans trou.
+            const motif = ["col-span-2 row-span-2", "row-span-2", "row-span-2", "col-span-2", "", ""];
+            const complet = i < n - (n % 6);
+            const span = complet ? motif[i % 6] : "";
+            return (
+              <li key={p.image + i} className={`reveal ${span}`}>
+                <Tile p={p} onOpen={(el) => openAt(i, el)} fill />
               </li>
             );
           })}

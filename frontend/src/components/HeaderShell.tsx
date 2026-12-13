@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // Pages dont le haut est un héros sombre plein écran : le header y est transparent.
-const HERO_PAGES = new Set(["/", "/a-propos", "/don", "/don/payer", "/ambassadrices", "/temoignages", "/galerie"]);
+const HERO_PAGES = new Set(["/", "/a-propos", "/don", "/don/payer", "/ambassadrices", "/temoignages", "/galerie", "/partenaires", "/faq", "/bureau", "/impact", "/programmes", "/actualites", "/contact"]);
 
 // Enveloppe du header : transparent (texte blanc) en haut des pages à héros sombre ;
 // blanc et flouté dès qu'on défile ou sur les autres pages.
@@ -20,7 +20,7 @@ export default function HeaderShell({ children }: { children: React.ReactNode })
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const hero = (HERO_PAGES.has(pathname) || pathname.startsWith("/impact/") || pathname.startsWith("/ambassadrices/")) && atTop;
+  const hero = (HERO_PAGES.has(pathname) || pathname.startsWith("/impact/") || pathname.startsWith("/ambassadrices/") || pathname.startsWith("/programmes/")) && atTop;
 
   return (
     <header

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/components/ui";
 import { getActualite, getActualites } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import BackButton from "@/components/BackButton";
 
 export const revalidate = 300;
 
@@ -51,11 +52,7 @@ export default async function ActualitePage({ params }: Props) {
       <article>
         <header className="bg-gradient-to-b from-soft to-white">
           <div className="mx-auto max-w-3xl px-4 pb-10 pt-16 md:pt-24">
-            <nav aria-label="Fil d'Ariane" className="mb-6 text-sm text-muted">
-              <Link href="/" className="hover:text-brand">Accueil</Link>
-              <span className="mx-2" aria-hidden="true">/</span>
-              <Link href="/actualites" className="hover:text-brand">Actualités</Link>
-            </nav>
+            <BackButton href="/actualites" className="mb-6" />
             {date && <time dateTime={a.datePub ?? undefined} className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">{date}</time>}
             <h1 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl md:text-5xl">{a.titreFr}</h1>
             {a.extraitFr && <p className="mt-5 text-xl leading-relaxed text-muted">{a.extraitFr}</p>}

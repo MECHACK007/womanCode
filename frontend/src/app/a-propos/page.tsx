@@ -7,6 +7,7 @@ import { Arrow, Icon, Initials } from "@/components/ui";
 import { wtm } from "@/lib/ambassadrices";
 import { impactDepuis2019, intro, programmesPhares } from "@/lib/programmes";
 import { site } from "@/lib/site";
+import BackButton from "@/components/BackButton";
 
 export const metadata: Metadata = {
   title: "À propos",
@@ -112,11 +113,7 @@ export default function AProposPage() {
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
 
         <div className="relative mx-auto flex min-h-[max(680px,100svh)] max-w-6xl flex-col justify-center px-4 pb-24 pt-32">
-          <nav aria-label="Fil d'Ariane" className="fade-up mb-8 text-sm text-white/60" style={{ "--d": "0.05s" } as React.CSSProperties}>
-            <Link href="/" className="hover:text-white">Accueil</Link>
-            <span className="mx-2 text-white/30">/</span>
-            <span className="text-white" aria-current="page">À propos</span>
-          </nav>
+          <BackButton href="/" light className="fade-up mb-8" style={{ "--d": "0.05s" } as React.CSSProperties} />
 
           <h1 id="apropos-titre" className="max-w-3xl text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.5rem]">
             <span className="sr-only">Nous sommes là pour former, inspirer, connecter et transformer.</span>
@@ -167,9 +164,6 @@ export default function AProposPage() {
 
       {/* ================= MANIFESTE (s'allume au défilement) ================= */}
       <section id="histoire" aria-labelledby="manifeste-titre" className="relative scroll-mt-20 overflow-hidden">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-6 top-6 select-none font-display text-[12rem] font-bold leading-none text-soft md:text-[20rem]">
-          2019
-        </span>
         <div className="relative mx-auto max-w-5xl px-4 py-24 md:py-36">
           <Kicker>Qui sommes-nous</Kicker>
           <h2 id="manifeste-titre" className="sr-only">Qui sommes-nous</h2>
@@ -296,14 +290,23 @@ export default function AProposPage() {
       <section aria-labelledby="presidente-titre" className="relative overflow-hidden py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid items-center gap-14 lg:grid-cols-12">
-            <div className="reveal relative mx-auto w-full max-w-sm lg:col-span-5">
-              <div className="spin-slow absolute -inset-5 rounded-full border-2 border-dashed border-brand/25" aria-hidden="true" />
-              <div className="relative aspect-square overflow-hidden rounded-full shadow-2xl shadow-brand/25 ring-8 ring-soft">
-                <Initials name={wtm.auteur.nom} />
-              </div>
-              <div className="absolute -bottom-2 right-0 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">Présidente</p>
-                <p className="font-display font-bold text-ink">WomanCode</p>
+            <div className="reveal lg:col-span-5">
+              <div className="relative isolate mx-auto max-w-sm overflow-hidden rounded-[2.25rem] bg-ink p-10 text-center text-white shadow-[0_40px_100px_-40px_rgba(18,38,27,0.55)]">
+                <div aria-hidden="true" className="absolute -right-20 -top-20 -z-10 h-60 w-60 rounded-full bg-brand/40 blur-3xl" />
+                <div aria-hidden="true" className="absolute -bottom-24 -left-16 -z-10 h-60 w-60 rounded-full bg-brand-light/20 blur-3xl" />
+                <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10 opacity-20" />
+                <div className="relative mx-auto h-32 w-32">
+                  <span aria-hidden="true" className="spin-slow absolute -inset-3 rounded-full border-2 border-dashed border-brand-light/40" />
+                  <span className="relative block h-full w-full overflow-hidden rounded-full ring-4 ring-white/10">
+                    <Initials name={wtm.auteur.nom} />
+                  </span>
+                </div>
+                <p className="mt-8 font-display text-2xl font-bold">{wtm.auteur.nom}</p>
+                <p className="mt-1 text-sm font-semibold uppercase tracking-[0.18em] text-brand-light">Présidente de WomanCode</p>
+                <div className="mt-8 rounded-2xl bg-white px-6 py-4">
+                  <Image src="/assets/img/partner/wtm.png" alt="Google Women Techmakers" width={300} height={150} className="mx-auto h-auto w-full max-w-[170px]" />
+                </div>
+                <p className="mt-3 text-xs text-white/60">Ambassadrice au Congo depuis 2023</p>
               </div>
             </div>
 
@@ -360,7 +363,7 @@ export default function AProposPage() {
         </div>
       </section>
 
-      {/* ================= PROGRAMMES (rail horizontal) ================= */}
+      {/* ================= PROGRAMMES (grille) ================= */}
       <section aria-labelledby="prog-titre" className="py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-4">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
@@ -373,11 +376,11 @@ export default function AProposPage() {
             </Link>
           </div>
         </div>
-        <ul className="rail mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6" style={{ paddingInline: "max(1rem, calc((100vw - 72rem) / 2 + 1rem))", scrollPaddingInline: "max(1rem, calc((100vw - 72rem) / 2 + 1rem))" }}>
+        <ul className="mx-auto mt-12 grid max-w-6xl gap-5 px-4 sm:grid-cols-2 lg:grid-cols-3">
           {programmesPhares.map((p, i) => (
-            <li key={p.slug} className="w-[80vw] max-w-sm shrink-0 snap-start sm:w-[22rem]">
-              <Link href={`/programmes/${p.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[2rem] bg-ink text-white">
-                <Image src={p.image} alt="" fill sizes="352px" className="object-cover opacity-80 transition duration-700 group-hover:scale-110 group-hover:opacity-60" />
+            <li key={p.slug} className="reveal">
+              <Link href={`/programmes/${p.slug}`} className="group relative block aspect-[5/4] overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_24px_60px_-30px_rgba(18,38,27,0.5)] transition duration-500 hover:-translate-y-1.5">
+                <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw" className="object-cover opacity-80 transition duration-700 group-hover:scale-110 group-hover:opacity-60" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
                 <span className="absolute left-6 top-6 rounded-full bg-white/15 px-3 py-1 font-display text-sm font-bold backdrop-blur">0{i + 1}</span>
                 <div className="absolute inset-x-0 bottom-0 p-6">

@@ -66,6 +66,17 @@ export default function ScrollVideo({
               <Image src={poster} alt={posterAlt} fill sizes="100vw" className="sv-img object-cover" />
               <div aria-hidden="true" className="sv-shade absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10" />
 
+              {/* Habillage cinéma : bandes noires et repères, visibles en plein écran */}
+              <div aria-hidden="true" className="sv-bar absolute inset-x-0 top-0 bg-black" />
+              <div aria-hidden="true" className="sv-bar absolute inset-x-0 bottom-0 bg-black" />
+              <div aria-hidden="true" className="sv-hud absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-ink/80 via-ink/40 to-transparent px-5 pb-12 pt-24 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-white/85 md:px-10 md:pt-28">
+                <span className="flex items-center gap-2.5">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-brand-light" />
+                  WomanCode · Le film
+                </span>
+                <span className="hidden sm:inline">Brazzaville · Congo</span>
+              </div>
+
               {/* Bouton lecture */}
               <div className="absolute inset-0 grid place-items-center">
                 {videoId ? (
