@@ -27,7 +27,7 @@ async function createAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return console.log("ADMIN_EMAIL / ADMIN_PASSWORD absents : aucun administrateur créé.");
-  if (password.length < 12) throw new Error("ADMIN_PASSWORD : 12 caractères minimum.");
+  if (password.length < 8) throw new Error("ADMIN_PASSWORD : 8 caractères minimum.");
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) return console.log("Administrateur déjà existant : inchangé.");
   await prisma.user.create({

@@ -4,6 +4,7 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 import { config } from "./config.js";
+import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { formRoutes } from "./routes/forms.js";
 import { publicRoutes } from "./routes/public.js";
@@ -55,6 +56,7 @@ export async function buildApp() {
   await app.register(publicRoutes, { prefix: "/api/public" });
   await app.register(formRoutes, { prefix: "/api/public" });
   await app.register(authRoutes, { prefix: "/api/auth" });
+  await app.register(adminRoutes, { prefix: "/api/admin" });
 
   return app;
 }

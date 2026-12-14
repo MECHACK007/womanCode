@@ -1,11 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Poppins, Roboto } from "next/font/google";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import Loader from "@/components/Loader";
-import NavTracker from "@/components/NavTracker";
-import ScrollButtons from "@/components/ScrollButtons";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -49,51 +43,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Données structurées Schema.org : aide Google à comprendre l'organisation.
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "NGO",
-  name: site.name,
-  url: site.url,
-  logo: `${site.url}/img/logo.png`,
-  description: site.description,
-  email: site.contact.email,
-  telephone: site.contact.phone,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.contact.street,
-    addressLocality: site.contact.city,
-    addressCountry: "CG",
-  },
-};
-
+// Mise en page racine : uniquement le document et les polices.
+// Le site public a sa propre mise en page dans (site)/layout.tsx ; l'administration aussi.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning : l'attribut data-loaded est posé par le script du Loader.
     <html lang="fr" className={`${poppins.variable} ${roboto.variable}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col">
-        <Loader />
-        <a
-          href="#contenu"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2"
-        >
-          Aller au contenu
-        </a>
-        <Header />
-        <main id="contenu" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <ScrollButtons />
-        <Suspense fallback={null}>
-          <NavTracker />
-        </Suspense>
-        <script
-          type="application/ld+json"
-          // Contenu 100 % statique contrôlé par nous, aucune donnée utilisateur (pas de risque XSS).
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </body>
+      <body className="flex min-h-screen flex-col">{children}</body>
     </html>
   );
 }

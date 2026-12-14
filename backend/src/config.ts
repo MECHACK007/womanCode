@@ -9,6 +9,16 @@ const schema = z.object({
   FRONTEND_ORIGIN: z.string().url(),
   COOKIE_DOMAIN: z.string().optional().default(""),
   COOKIE_SECRET: z.string().min(32, "COOKIE_SECRET doit faire 32 caractères minimum"),
+  // Adresse de l'espace d'admin (chemin secret inclus), pour le lien « mot de passe oublié ».
+  // Fixée ici et jamais reçue du navigateur : un attaquant ne peut pas détourner le lien.
+  ADMIN_URL: z.string().url().optional(),
+  // Envoi d'e-mails (SMTP Hostinger par exemple). Sans SMTP_HOST, en développement,
+  // les e-mails sont affichés dans la console au lieu d'être envoyés.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

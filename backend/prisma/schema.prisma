@@ -42,6 +42,7 @@ model User {
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
   audits       AuditLog[]
+  resets       PasswordReset[]
 }
 
 // Le jeton envoyé au navigateur n'est jamais stocké : seul son hash SHA-256 l'est.
@@ -57,6 +58,20 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// Mot de passe oublié : jeton à usage unique, valable 30 minutes.
+// Comme pour les sessions, seul le hash SHA-256 du jeton est stocké.
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique @db.Char(64)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 // OWASP A09 : journalisation et supervision.
