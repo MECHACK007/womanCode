@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 // Gestion : médias, newsletter, mon compte (tous les rôles) ; utilisateurs et
 // journal d'audit (ADMIN uniquement). Monté sous /api/admin, session déjà vérifiée.
 
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 10;
 const pageSchema = z.object({
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),

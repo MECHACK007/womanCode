@@ -26,8 +26,8 @@ export default function CguPage() {
           contenu: (
             <>
               <p>
-                Les présentes conditions générales d&apos;utilisation (CGU) définissent les règles d&apos;accès et d&apos;utilisation du site <strong className="text-ink">{site.url.replace(/^https?:\/\//, "")}</strong>,
-                édité par {site.name}. Le site présente l&apos;organisation, ses programmes, ses actualités et sa communauté, et permet de nous contacter, de proposer un témoignage ou d&apos;annoncer une intention de don.
+                Les présentes conditions générales d&apos;utilisation (CGU) définissent les règles d&apos;accès et d&apos;utilisation du site <strong className="text-ink">{site.name}</strong>,
+                édité par l&apos;organisation du même nom. Le site présente l&apos;organisation, ses programmes, ses actualités et sa communauté, et permet de nous contacter, de proposer un témoignage ou d&apos;annoncer une intention de don.
               </p>
               <p>En naviguant sur le site ou en utilisant l&apos;un de ses formulaires, vous reconnaissez avoir lu ces conditions et les accepter. Si vous ne les acceptez pas, merci de ne pas utiliser les formulaires.</p>
             </>

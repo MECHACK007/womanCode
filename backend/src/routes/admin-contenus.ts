@@ -8,7 +8,7 @@ import { remercierPublication } from "../mails/temoignage.js";
 // partenaires, galerie) : ADMIN et EDITEUR.
 // Monté sous /api/admin : la session est déjà vérifiée par le hook de admin.ts.
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 const STATUTS = ["PUBLIE", "BROUILLON"] as const;
 
 // Champs texte : espaces retirés, vide → null (on n'enregistre pas de chaînes vides).

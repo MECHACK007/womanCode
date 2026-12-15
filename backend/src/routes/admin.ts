@@ -17,7 +17,7 @@ declare module "fastify" {
 
 const DEMANDE_TYPES = ["contact", "candidature", "ambassadrice", "partenaire", "intervention", "don"] as const;
 const DEMANDE_STATUTS = ["NOUVEAU", "EN_COURS", "TRAITE", "CLOS"] as const;
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 const listSchema = z.object({
   type: z.enum(DEMANDE_TYPES).optional(),

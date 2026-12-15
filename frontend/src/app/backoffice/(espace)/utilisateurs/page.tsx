@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { adminGet } from "@/lib/admin/api";
+import { adminBase, adminGet } from "@/lib/admin/api";
 import { dateHeure } from "@/lib/admin/labels";
 import { modifierUtilisateur, supprimerUtilisateur } from "../../actions";
 import BoutonConfirme from "../contenus/BoutonConfirme";
+import PaginationAdmin from "../contenus/Pagination";
 import NouvelUtilisateur from "./NouvelUtilisateur";
 import { Avatar, Badge, EnTete, Icone, Panneau } from "../ui";
 
@@ -11,11 +12,17 @@ export const metadata: Metadata = { title: "Utilisateurs" };
 
 type Utilisateur = { id: number; fullname: string; email: string; role: "ADMIN" | "EDITEUR"; actif: boolean; lockedUntil: string | null; createdAt: string };
 
-export default async function Utilisateurs() {
+const PAR_PAGE = 10;
+
+export default async function Utilisateurs({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const moi = await adminGet<{ id: number; role: string }>("/compte");
   if (moi?.role !== "ADMIN") notFound();
   const data = await adminGet<{ items: Utilisateur[] }>("/utilisateurs");
   if (!data) return <p className="text-muted">Liste indisponible.</p>;
+  const base = adminBase();
+  const pages = Math.max(1, Math.ceil(data.items.length / PAR_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number((await searchParams).page)) || 1));
+  const visibles = data.items.slice((page - 1) * PAR_PAGE, page * PAR_PAGE);
   const actifs = data.items.filter((u) => u.actif).length;
   const admins = data.items.filter((u) => u.role === "ADMIN").length;
   const action = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition";
@@ -42,9 +49,10 @@ export default async function Utilisateurs() {
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
-        <Panneau className="xl:col-span-2" corps={false} titre="L'équipe" icone="utilisateurs" description={`${data.items.length} compte${data.items.length > 1 ? "s" : ""}`}>
+        <div className="xl:col-span-2">
+        <Panneau corps={false} titre="L'équipe" icone="utilisateurs" description={`${data.items.length} compte${data.items.length > 1 ? "s" : ""}`}>
           <ul className="divide-y divide-slate-100">
-            {data.items.map((u) => {
+            {visibles.map((u) => {
               const soi = u.id === moi.id;
               const verrouille = u.lockedUntil && new Date(u.lockedUntil) > new Date();
               return (
@@ -91,6 +99,9 @@ export default async function Utilisateurs() {
             })}
           </ul>
         </Panneau>
+        <PaginationAdmin page={page} pages={pages} lien={(p) => `${base}/utilisateurs${p > 1 ? `?page=${p}` : ""}`} />
+        </div>
+
 
         <Panneau titre="Ajouter un membre" icone="plus" description="Accès immédiat à l'administration">
           <NouvelUtilisateur />

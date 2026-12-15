@@ -105,7 +105,7 @@ export default async function TableauDeBord() {
           <div className="max-w-xl">
             <p className="text-sm font-medium capitalize text-brand-light">{aujourdhui}</p>
             <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-              {salutation()}{prenom && `, ${prenom}`} <span className="inline-block origin-[70%_70%] motion-safe:animate-[wc-salut_2.4s_ease-in-out_1]">👋</span>
+              {salutation()}{prenom && `, ${prenom}`}
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-white/70">
               {nouvelles > 0 ? (

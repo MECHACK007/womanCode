@@ -25,7 +25,7 @@ export default function MentionsLegalesPage() {
           id: "editeur", titre: "Éditeur du site",
           contenu: (
             <>
-              <p>Le site <strong className="text-ink">{site.url.replace(/^https?:\/\//, "")}</strong> est édité par l&apos;organisation <strong className="text-ink">{site.name}</strong>.</p>
+              <p>Le site <strong className="text-ink">{site.name}</strong> est édité par l&apos;organisation du même nom.</p>
               <dl className="rounded-2xl bg-soft px-5 py-2 ring-1 ring-black/5">
                 <Ligne label="Nom">{site.name}</Ligne>
                 <Ligne label="Forme juridique">{l.forme}</Ligne>
