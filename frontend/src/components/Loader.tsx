@@ -1,12 +1,12 @@
 import Image from "next/image";
 
 // Écran de chargement : rendu côté serveur, zéro JavaScript React.
-// - Il disparaît dès que la page est prête (événement `load`), après 3 s minimum (le temps de voir le logo), au plus tard après 5 s
+// - Il disparaît dès que la page est prête (événement `load`), après 2 s minimum (le temps de voir le logo), au plus tard après 4 s
 //   grâce à une animation CSS de secours (si le JS est bloqué, la page reste accessible).
 // - Il s'affiche à chaque chargement complet de la page (ouverture, actualisation).
 // - Les navigations internes (next/link) ne le réaffichent jamais.
 const script = `(function(){var d=document.documentElement;function done(){d.setAttribute("data-loaded","")}
-var t=Date.now();function wait(){setTimeout(done,Math.max(300,3000-(Date.now()-t)))}
+var t=Date.now();function wait(){setTimeout(done,Math.max(300,2000-(Date.now()-t)))}
 if(document.readyState==="complete"){wait()}else{addEventListener("load",wait)}})();`;
 
 export default function Loader() {

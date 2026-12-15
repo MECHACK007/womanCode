@@ -44,7 +44,7 @@ h1, h2, h3, h4 {
     #fff;
   transition: opacity 0.6s ease, visibility 0.6s ease;
   /* Secours si le JavaScript ne s'exécute pas : disparition automatique. */
-  animation: wc-loader-out 0.6s ease 5s forwards;
+  animation: wc-loader-out 0.6s ease 4s forwards;
 }
 html[data-loaded] #wc-loader {
   opacity: 0;
