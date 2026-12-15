@@ -8,13 +8,9 @@ import { Arrow, Icon } from "@/components/ui";
 import { wtm } from "@/lib/ambassadrices";
 import { site } from "@/lib/site";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Faire un don",
-  description:
-    "Soutenez WomanCode : chaque contribution finance des formations et du matériel pour les femmes et les jeunes filles au Congo.",
-  alternates: { canonical: "/don" },
-};
+export const metadata: Metadata = pageMeta({ title: "Faire un don", description: "Soutenez WomanCode : chaque contribution finance des formations et du matériel pour les femmes et les jeunes filles au Congo.", path: "/don" });
 
 // ---------- Données de la page ----------
 

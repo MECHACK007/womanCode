@@ -6,6 +6,7 @@ import { Arrow, Icon } from "@/components/ui";
 import { getAmbassadrices } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -28,11 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(slug);
   if (!d) return {};
   const nom = d.profil?.nom ?? d.a.nom;
-  return {
+  return pageMeta({
     title: `${nom} — Ambassadrice WomanCode`,
-    description: d.profil?.histoire[0]?.slice(0, 160) ?? `${nom}, ambassadrice WomanCode.`,
-    alternates: { canonical: `/ambassadrices/${slug}` },
-  };
+    description: d.profil?.histoire[0] ?? `${nom}, ambassadrice WomanCode.`,
+    path: `/ambassadrices/${slug}`,
+  });
 }
 
 const icones: Record<string, string> = {

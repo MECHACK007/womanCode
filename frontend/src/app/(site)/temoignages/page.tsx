@@ -5,6 +5,9 @@ import Pagination from "@/components/Pagination";
 import { CtaBanner } from "@/components/ui";
 import { getTemoignages } from "@/lib/content";
 import BackButton from "@/components/BackButton";
+import Link from "next/link";
+import Etoiles from "@/components/Etoiles";
+import { pageMeta } from "@/lib/seo";
 
 const PAR_PAGE = 10;
 
@@ -26,11 +29,7 @@ function Avatar({ nom, image, grand = false }: { nom: string; image: string | nu
   );
 }
 
-export const metadata: Metadata = {
-  title: "Témoignages",
-  description: "Elles racontent leur parcours : les témoignages des participantes et ambassadrices WomanCode.",
-  alternates: { canonical: "/temoignages" },
-};
+export const metadata: Metadata = pageMeta({ title: "Témoignages", description: "Elles racontent leur parcours : les témoignages des participantes et ambassadrices WomanCode.", path: "/temoignages" });
 
 function Words({ text, start = 0, className = "" }: { text: string; start?: number; className?: string }) {
   return (
@@ -55,6 +54,9 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
   const vedette = courante === 1 ? liste[0] : undefined;
   const autres = vedette ? liste.slice(1) : liste;
   const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
+  // Note moyenne des témoignages notés (les plus anciens n'ont pas d'étoiles).
+  const notes = tous.map((t) => t.note).filter((n): n is number => typeof n === "number" && n >= 1);
+  const moyenne = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : 0;
 
   return (
     <>
@@ -77,6 +79,11 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
             <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-white/80" style={d("0.5s")}>
               Derrière chaque formation, une histoire. Voici ce que WomanCode a changé dans la vie de nos participantes.
             </p>
+            <div className="fade-up mt-9" style={d("0.6s")}>
+              <Link href="/temoignages/deposer" className="gradient-brand inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold text-white shadow-lg shadow-brand/40 transition hover:shadow-xl hover:shadow-brand/50">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg> Déposer un témoignage
+              </Link>
+            </div>
           </div>
           {tous.length > 0 && (
             <div className="fade-up flex items-center gap-4 rounded-[1.5rem] border border-white/15 bg-white/10 p-5 pr-7 backdrop-blur-xl" style={d("0.6s")}>
@@ -88,6 +95,14 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
               <p className="text-sm text-white/75">
                 <span className="block font-display text-2xl font-bold text-white">{tous.length}</span> témoignage{tous.length > 1 ? "s" : ""}
               </p>
+              {notes.length > 0 && (
+                <p className="border-l border-white/15 pl-4 text-sm text-white/75">
+                  <span className="flex items-baseline gap-1 font-display text-2xl font-bold text-white">
+                    {moyenne.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}<span className="text-sm font-medium text-white/60">/5</span>
+                  </span>
+                  <Etoiles note={moyenne} taille={14} vide="text-white/20" />
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -101,6 +116,7 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
               <figcaption className="gradient-brand relative flex flex-col items-start justify-end gap-4 overflow-hidden p-8 text-white md:col-span-4 md:p-10">
                 <span aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] ring-1 ring-white/25">Témoignage à la une</span>
+                {vedette.note ? <Etoiles note={vedette.note} taille={20} vide="text-white/25" /> : null}
                 <Avatar nom={vedette.nom} image={vedette.image} grand />
                 <span>
                   <span className="block font-display text-xl font-bold">{vedette.nom}</span>
@@ -119,8 +135,11 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
               {autres.map((t) => (
                 <li key={t.nom} className="reveal break-inside-avoid">
                   <figure className="partner-tile group relative flex flex-col rounded-[1.75rem] bg-white p-7 shadow-[0_20px_50px_-30px_rgba(18,38,27,0.4)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-brand/15">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand/10 text-brand transition duration-500 group-hover:bg-brand group-hover:text-white">
-                      <Guillemets size={20} />
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand/10 text-brand transition duration-500 group-hover:bg-brand group-hover:text-white">
+                        <Guillemets size={20} />
+                      </span>
+                      {t.note ? <Etoiles note={t.note} taille={16} /> : null}
                     </span>
                     <blockquote className="mt-5 leading-relaxed text-ink/85">{t.temoignageFr}</blockquote>
                     <figcaption className="mt-6 flex items-center gap-3 border-t border-black/5 pt-5">
@@ -149,7 +168,7 @@ export default async function TemoignagesPage({ searchParams }: { searchParams: 
         text="Rejoignez un programme WomanCode et devenez, à votre tour, une source d'inspiration."
         href="/programmes"
         cta="Découvrir nos programmes"
-        secondary={{ href: "/contact", label: "Partager mon témoignage" }}
+        secondary={{ href: "/temoignages/deposer", label: "Partager mon témoignage" }}
       />
     </>
   );

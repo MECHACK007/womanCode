@@ -5,8 +5,9 @@ import { notFound } from "next/navigation";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { Arrow, CtaBanner } from "@/components/ui";
 import { chiffres, getChiffre } from "@/lib/chiffres";
-import { programmesPhares } from "@/lib/programmes";
+import { getProgrammes } from "@/lib/content";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -20,12 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const c = getChiffre(slug);
   if (!c) return {};
-  return {
-    title: `${fmt(c.valeur)}+ ${c.libelle}`,
-    description: c.accroche,
-    alternates: { canonical: `/impact/${c.slug}` },
-    openGraph: { images: [c.image] },
-  };
+  return pageMeta({ title: `${fmt(c.valeur)}+ ${c.libelle}`, description: c.accroche, path: `/impact/${c.slug}`, image: c.image });
 }
 
 function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
@@ -43,6 +39,7 @@ export default async function ChiffrePage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
 
   const i = chiffres.findIndex((x) => x.slug === c.slug);
+  const programmesPhares = await getProgrammes();
   const programmes = c.programmes.map((s) => programmesPhares.find((p) => p.slug === s)).filter((p) => p !== undefined);
   const details = (c.details ?? []).map((s) => getChiffre(s)).filter((d) => d !== undefined);
   // L'accroche reprend souvent le libellé (« Femmes et jeunes filles formées aux… ») :

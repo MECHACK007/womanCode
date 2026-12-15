@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import DonCheckout from "@/components/DonCheckout";
 import { AirtelLogo, MastercardLogo, MtnLogo, VisaLogo } from "@/components/PayLogos";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Faire un don — Paiement",
-  description: "Donnez à WomanCode par MTN Mobile Money, Airtel Money, carte bancaire ou virement.",
-  alternates: { canonical: "/don/payer" },
-};
+export const metadata: Metadata = pageMeta({ title: "Faire un don — Paiement", description: "Donnez à WomanCode par MTN Mobile Money, Airtel Money, carte bancaire ou virement.", path: "/don/payer" });
 
 export default function PayerPage() {
   return (

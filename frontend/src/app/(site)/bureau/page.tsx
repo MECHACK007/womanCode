@@ -5,14 +5,11 @@ import BackButton from "@/components/BackButton";
 import { Arrow, Icon, Initials } from "@/components/ui";
 import { getBureau } from "@/lib/content";
 import { site } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Le bureau",
-  description: "Le bureau de WomanCode : les femmes qui pilotent l'association et ses programmes au Congo.",
-  alternates: { canonical: "/bureau" },
-};
+export const metadata: Metadata = pageMeta({ title: "Le bureau", description: "Le bureau de WomanCode : les femmes qui pilotent l'association et ses programmes au Congo.", path: "/bureau" });
 
 const missions = [
   { titre: "Piloter", texte: "Définir les orientations de WomanCode et veiller à la réalisation de sa mission.", icon: "M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" },

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { adminBase, adminGet, getAdminUser } from "@/lib/admin/api";
 import { dateHeure, typeLabel, type StatutDemande } from "@/lib/admin/labels";
 import StatutBadge from "../../StatutBadge";
+import { Avatar, Icone, Panneau } from "../../ui";
 import DemandeForm from "./DemandeForm";
 import SupprimerDemande from "./SupprimerDemande";
 
@@ -30,55 +31,111 @@ export default async function DemandePage({ params }: { params: Promise<{ id: st
   const [demande, user] = await Promise.all([adminGet<Demande>(`/demandes/${id}`), getAdminUser()]);
   if (!demande) notFound();
 
+  const tel = demande.telephone?.replace(/[^\d+]/g, "");
+  const wa = tel?.replace(/^\+/, "");
+
   return (
     <>
-      <Link href={`${base}/demandes`} className="text-sm font-medium text-muted hover:text-ink">← Toutes les demandes</Link>
+      <Link href={`${base}/demandes`} className="group mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-ink">
+        <Icone nom="retour" taille={16} className="transition group-hover:-translate-x-0.5" /> Toutes les demandes
+      </Link>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">{demande.nom ?? "Sans nom"}</h1>
-        <StatutBadge statut={demande.statut} />
-      </div>
-      <p className="mt-1 text-muted">{typeLabel(demande.type)} · reçue le {dateHeure(demande.createdAt)}</p>
+      {/* Fiche d'identité */}
+      <section className="relative mb-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-gradient-to-br from-brand/15 to-brand-light/10 blur-2xl" />
+        <div className="relative flex flex-wrap items-center gap-5">
+          <Avatar nom={demande.nom ?? "?"} taille="xl" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-bold text-ink sm:text-3xl">{demande.nom ?? "Sans nom"}</h1>
+              <StatutBadge statut={demande.statut} />
+            </div>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{typeLabel(demande.type)}</span>
+              <span className="inline-flex items-center gap-1.5"><Icone nom="horloge" taille={14} /> Reçue le {dateHeure(demande.createdAt)}</span>
+              <span className="font-mono text-xs">n° {demande.id}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {demande.email && (
+              <a href={`mailto:${demande.email}`} className="gradient-brand inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:-translate-y-px">
+                <Icone nom="newsletter" taille={16} /> Répondre
+              </a>
+            )}
+            {wa && (
+              <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-brand/40 hover:text-brand">
+                <Icone nom="temoignages" taille={16} /> WhatsApp
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-semibold">Message</h2>
+          <Panneau titre="Message" icone="temoignages">
             {/* Texte affiché tel quel : React échappe le contenu (pas d'injection HTML). */}
-            <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-ink/90">{demande.message ?? "—"}</p>
-          </section>
+            {demande.message ? (
+              <blockquote className="relative whitespace-pre-wrap break-words border-l-4 border-brand-light/60 pl-5 text-[15px] leading-relaxed text-ink/90">{demande.message}</blockquote>
+            ) : (
+              <p className="text-muted">Aucun message.</p>
+            )}
+          </Panneau>
 
           {demande.donnees != null && (
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="font-semibold">Données complémentaires</h2>
-              <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-50 p-4 text-xs">{JSON.stringify(demande.donnees, null, 2)}</pre>
-            </section>
+            <Panneau titre="Données complémentaires" icone="journal" description="Champs supplémentaires du formulaire">
+              <Donnees valeur={demande.donnees} />
+            </Panneau>
           )}
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-semibold">Coordonnées</h2>
-            <dl className="mt-3 space-y-3 text-sm">
-              <div>
-                <dt className="text-muted">E-mail</dt>
-                <dd>{demande.email ? <a href={`mailto:${demande.email}`} className="break-all font-medium text-brand hover:underline">{demande.email}</a> : "—"}</dd>
+          <Panneau titre="Coordonnées" icone="compte">
+            <dl className="space-y-4 text-sm">
+              <div className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-muted"><Icone nom="newsletter" taille={16} /></span>
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">E-mail</dt>
+                  <dd>{demande.email ? <a href={`mailto:${demande.email}`} className="break-all font-semibold text-brand hover:underline">{demande.email}</a> : "—"}</dd>
+                </div>
               </div>
-              <div>
-                <dt className="text-muted">Téléphone</dt>
-                <dd>{demande.telephone ? <a href={`tel:${demande.telephone.replace(/[^\d+]/g, "")}`} className="font-medium text-brand hover:underline">{demande.telephone}</a> : "—"}</dd>
+              <div className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-muted"><Icone nom="demandes" taille={16} /></span>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">Téléphone</dt>
+                  <dd>{demande.telephone ? <a href={`tel:${tel}`} className="font-semibold text-brand hover:underline">{demande.telephone}</a> : "—"}</dd>
+                </div>
               </div>
             </dl>
-          </section>
+          </Panneau>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-semibold">Suivi</h2>
+          <Panneau titre="Suivi" icone="coche" description="Statut et notes de l'équipe">
             <DemandeForm id={demande.id} statut={demande.statut} notes={demande.notes ?? ""} />
-          </section>
+          </Panneau>
 
           {user?.role === "ADMIN" && <SupprimerDemande id={demande.id} />}
         </div>
       </div>
     </>
   );
+}
+
+/** Données libres du formulaire : clés/valeurs lisibles plutôt que du JSON brut. */
+function Donnees({ valeur }: { valeur: unknown }) {
+  if (valeur && typeof valeur === "object" && !Array.isArray(valeur)) {
+    const entrees = Object.entries(valeur as Record<string, unknown>);
+    return (
+      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {entrees.map(([k, v]) => (
+          <div key={k} className="rounded-xl bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ")}</dt>
+            <dd className="mt-0.5 break-words font-medium text-ink">
+              {v == null || v === "" ? "—" : typeof v === "object" ? <code className="text-xs">{JSON.stringify(v)}</code> : String(v)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return <pre className="overflow-x-auto rounded-xl bg-slate-50 p-4 text-xs">{JSON.stringify(valeur, null, 2)}</pre>;
 }

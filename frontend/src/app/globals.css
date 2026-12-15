@@ -377,3 +377,43 @@ html:not([data-loaded]) .door-leaf, html:not([data-loaded]) .door-img { animatio
 .sv-bar { height: calc(var(--p) * 2.25rem); }
 .sv-hud { opacity: calc(var(--p) * 1.4 - 0.4); }
 @media (prefers-reduced-motion: reduce) { .sv-hud { opacity: 1; } }
+
+/* ---------- Administration ---------- */
+@keyframes wc-salut {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* Fenêtre de confirmation de l'admin : apparition douce. */
+@keyframes wc-modale {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Dépôt de témoignage ---------- */
+/* Étoile choisie : petit rebond. */
+@keyframes wc-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38) rotate(-8deg); }
+  100% { transform: scale(1.1); }
+}
+/* Coche de réussite qui se dessine. */
+@keyframes wc-trace {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+/* Étoiles qui jaillissent autour de la coche. */
+@keyframes wc-etincelle {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(160deg); }
+}
+
+/* Bandeau cookies : il monte doucement depuis le bas. */
+@keyframes wc-bandeau {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}

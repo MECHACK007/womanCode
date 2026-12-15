@@ -3,32 +3,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Check } from "@/components/ui";
 import { notFound } from "next/navigation";
-import { programmesPhares } from "@/lib/programmes";
+import { getProgrammes } from "@/lib/content";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
-// Une page statique par programme, générée au build.
-export const dynamicParams = false;
+// Pages générées au build pour les programmes connus, puis à la demande pour les
+// nouveaux programmes créés dans l'admin ; rafraîchies à chaque enregistrement.
+export const revalidate = 300;
 
-export function generateStaticParams() {
-  return programmesPhares.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getProgrammes()).map((p) => ({ slug: p.slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = programmesPhares.find((x) => x.slug === slug);
+  const p = (await getProgrammes()).find((x) => x.slug === slug);
   if (!p) return {};
-  return {
+  return pageMeta({
     title: p.nom,
-    description: `${p.accroche} ${p.paragraphes[0]}`,
-    alternates: { canonical: `/programmes/${p.slug}` },
-    openGraph: { title: p.nom, description: p.accroche, images: [{ url: p.image, alt: p.nom }] },
-  };
+    description: [p.accroche, p.paragraphes[0]].filter(Boolean).join(" "),
+    path: `/programmes/${p.slug}`,
+    image: p.image,
+  });
 }
 
 export default async function ProgrammePage({ params }: Props) {
   const { slug } = await params;
+  const programmesPhares = await getProgrammes();
   const index = programmesPhares.findIndex((x) => x.slug === slug);
   if (index === -1) notFound();
 

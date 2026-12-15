@@ -3,14 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
 import { Arrow, Icon } from "@/components/ui";
-import { chiffresCles, impactDepuis2019, programmesPhares } from "@/lib/programmes";
+import { getProgrammes } from "@/lib/content";
+import { chiffresCles, impactDepuis2019 } from "@/lib/programmes";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Notre impact",
-  description:
-    "Depuis 2019 : 2 500+ femmes formées, 5 000+ sensibilisées, 10+ localités couvertes au Congo et des ambassadrices jusqu'au Togo. L'impact de WomanCode en chiffres.",
-  alternates: { canonical: "/impact" },
-};
+export const metadata: Metadata = pageMeta({ title: "Notre impact", description: "Depuis 2019 : 2 500+ femmes formées, 5 000+ sensibilisées, 10+ localités couvertes au Congo et des ambassadrices jusqu'au Togo. L'impact de WomanCode en chiffres.", path: "/impact" });
 
 // Page qui explique chaque grand chiffre (/impact/[slug]).
 const pageDuChiffre: Record<string, string> = {
@@ -21,10 +18,6 @@ const pageDuChiffre: Record<string, string> = {
 };
 
 // Chiffre phare de chaque programme, repris de lib/programmes.ts.
-const parProgramme = programmesPhares.filter((p) => p.chiffre);
-
-const villes = programmesPhares.find((p) => p.slug === "nana-digital-tour")?.liste ?? [];
-
 const leviers = [
   { titre: "Former", texte: "Marketing digital, IA, graphisme, leadership, entrepreneuriat numérique : des compétences concrètes pour l'emploi.", icon: "M4 19.5V6a2 2 0 0 1 2-2h12v14H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h12" },
   { titre: "Sensibiliser", texte: "Conférences, masterclasses, campagnes dans les établissements scolaires, ateliers et forums.", icon: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Zm7 10a7 7 0 0 1-14 0m7 7v3" },
@@ -37,7 +30,13 @@ const kicker = (texte: string, light = false) => (
   </p>
 );
 
-export default function ImpactPage() {
+export const revalidate = 300;
+
+export default async function ImpactPage() {
+  const programmesPhares = await getProgrammes();
+  const parProgramme = programmesPhares.filter((p) => p.chiffre);
+
+  const villes = programmesPhares.find((p) => p.slug === "nana-digital-tour")?.liste ?? [];
   return (
     <>
       {/* ================= HÉROS SOMBRE ================= */}

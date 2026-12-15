@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Etoiles from "@/components/Etoiles";
 
-type Item = { nom: string; roleFr: string | null; temoignageFr: string | null; image: string | null };
+type Item = { nom: string; roleFr: string | null; temoignageFr: string | null; image: string | null; note?: number | null };
 
 const DELAY = 6500;
 
@@ -74,6 +75,7 @@ export default function TemoignagesCarousel({ items }: { items: Item[] }) {
               <li key={t.nom} className="w-full shrink-0" aria-hidden={k !== i} aria-roledescription="diapositive" aria-label={`${k + 1} sur ${n}`}>
                 <figure className={`relative flex h-full flex-col overflow-hidden rounded-[2rem] p-8 md:p-14 ${dark ? "bg-ink text-white" : "bg-soft ring-1 ring-black/5"}`}>
                   <span aria-hidden="true" className={`absolute -right-2 -top-12 font-display text-[16rem] leading-none ${dark ? "text-white/5" : "text-brand/10"}`}>&rdquo;</span>
+                  {t.note ? <Etoiles note={t.note} taille={22} className="relative mb-6" vide={dark ? "text-white/15" : "text-black/10"} /> : null}
                   <blockquote className={`relative flex-1 text-xl leading-relaxed md:text-3xl md:leading-snug ${dark ? "text-white/95" : "text-ink/90"}`}>
                     &laquo;&nbsp;{t.temoignageFr}&nbsp;&raquo;
                   </blockquote>

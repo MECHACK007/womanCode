@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useJeton } from "@/lib/useJeton";
 import { sendDonation, type ContactState, type ModePaiement } from "@/app/actions";
 import { AirtelLogo, MastercardLogo, MtnLogo, VisaLogo } from "@/components/PayLogos";
 import { Icon } from "@/components/ui";
@@ -11,6 +12,21 @@ const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 const field =
   "mt-1.5 w-full rounded-xl border-0 bg-soft px-4 py-3 text-ink ring-1 ring-black/10 placeholder:text-muted/60 focus:ring-2 focus:ring-brand";
 
+// Contrôles de saisie de l'aperçu de carte (rien de tout cela n'est envoyé : voir l'encart de l'étape 2).
+const luhn = (n: string) => {
+  let somme = 0;
+  [...n].reverse().forEach((c, i) => { let d = Number(c); if (i % 2) { d *= 2; if (d > 9) d -= 9; } somme += d; });
+  return somme % 10 === 0;
+};
+const expirationValide = (v: string) => {
+  const m = v.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+  if (!m) return false;
+  const fin = new Date(2000 + Number(m[2]), Number(m[1]), 1); // 1er jour du mois suivant
+  return fin > new Date();
+};
+const marque = (n: string): "visa" | "mastercard" | null =>
+  /^4/.test(n) ? "visa" : /^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n) ? "mastercard" : null;
+
 type Mode = { id: ModePaiement; titre: string; sous: string; logo: React.ReactNode; accent: string };
 const MOBILE: Mode[] = [
   { id: "mtn", titre: "MTN Mobile Money", sous: "Validation sur votre téléphone", logo: <MtnLogo className="h-9 w-auto" />, accent: "#FFCB05" },
@@ -18,7 +34,7 @@ const MOBILE: Mode[] = [
 ];
 const CARTE: Mode[] = [
   {
-    id: "carte", titre: "Carte bancaire", sous: "Visa · Mastercard",
+    id: "carte", titre: "Carte bancaire", sous: "Visa · Mastercard · lien de paiement sécurisé par e-mail",
     logo: <span className="flex flex-col items-center gap-0.5"><VisaLogo className="h-3.5 w-auto" /><MastercardLogo className="h-4 w-auto" /></span>,
     accent: "#1f9d55",
   },
@@ -31,19 +47,20 @@ const ETAPES = ["Mode de paiement", "Informations", "Confirmation"];
 
 export default function DonCheckout() {
   const [state, action, pending] = useActionState(sendDonation, initial);
+  const jeton = useJeton(state);
   const [step, setStep] = useState(0);
   const [libre, setLibre] = useState("");
+  const [banque, setBanque] = useState("");
   const [cNum, setCNum] = useState("");
   const [cExp, setCExp] = useState("");
   const [cCvc, setCCvc] = useState("");
-  const [banque, setBanque] = useState("");
+  const [flip, setFlip] = useState(false);
   const [mode, setMode] = useState<ModePaiement>("mtn");
   const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
   const [tel, setTel] = useState("");
   const [numero, setNumero] = useState("");
   const [note, setNote] = useState("");
-  const [flip, setFlip] = useState(false);
   const [erreur, setErreur] = useState("");
 
   const total = Math.round(Number(libre)) || 0;
@@ -59,9 +76,10 @@ export default function DonCheckout() {
       if (!nom.trim()) return setErreur("Indiquez votre nom.");
       if (!/^\S+@\S+\.\S+$/.test(email)) return setErreur("Indiquez une adresse e-mail valide.");
       if (mode === "carte") {
-        if (cNum.replace(/\D/g, "").length < 13) return setErreur("Numéro de carte incomplet.");
-        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cExp)) return setErreur("Date d'expiration invalide (MM/AA).");
-        if (cCvc.length < 3) return setErreur("Code de sécurité (CVC) incomplet.");
+        const n = cNum.replace(/\D/g, "");
+        if (n && !(n.length >= 13 && luhn(n))) return setErreur("Numéro de carte invalide.");
+        if (cExp && !expirationValide(cExp)) return setErreur("Date d'expiration invalide ou dépassée (MM/AA).");
+        if (cCvc && cCvc.length < 3) return setErreur("Code de sécurité (CVC) incomplet.");
       }
       if (mobile && numero.replace(/\D/g, "").length < 8) return setErreur("Indiquez le numéro Mobile Money à utiliser.");
     }
@@ -78,8 +96,7 @@ export default function DonCheckout() {
         <Illustration />
         <h2 className="mt-4 text-2xl font-extrabold text-ink">Merci, {nom.split(" ")[0]} !</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Votre intention de don de <strong className="text-ink">{fcfa(total)}</strong> par {current.titre} est enregistrée. Notre équipe
-          vous contacte très vite pour finaliser le paiement.
+          Votre intention de don de <strong className="text-ink">{fcfa(total)}</strong> par {current.titre} est enregistrée. {mode === "carte" ? "Notre équipe vous envoie très vite, par e-mail, un lien de paiement sécurisé pour finaliser votre don." : "Notre équipe vous contacte très vite pour finaliser le paiement."}
         </p>
         <div className="mt-7 space-y-3">
           <Link href="/impact" className="gradient-brand block rounded-full px-6 py-3.5 font-semibold text-white shadow-lg shadow-brand/30 hover:opacity-90">
@@ -105,6 +122,7 @@ export default function DonCheckout() {
       <input type="hidden" name="telephone" value={tel} />
       <input type="hidden" name="numero" value={mobile ? numero : ""} />
       <input type="hidden" name="note" value={[mode === "virement" && banque ? `Banque du donateur : ${banque}` : "", note].filter(Boolean).join(" — ")} />
+      <input type="hidden" name="jeton" value={jeton} />
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Ne pas remplir<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
@@ -149,7 +167,7 @@ export default function DonCheckout() {
             <h2 className="text-2xl font-extrabold text-ink">Vos informations</h2>
             <p className="mt-1 text-sm text-muted">Pour vous envoyer la confirmation de votre don.</p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-ink">Nom complet
+              <label className="block text-sm font-medium text-ink">{mode === "carte" ? "Nom complet du titulaire de la carte" : "Nom complet"}
                 <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={190} autoComplete="name" className={field} placeholder="Votre nom" />
               </label>
               <label className="block text-sm font-medium text-ink">E-mail
@@ -166,21 +184,24 @@ export default function DonCheckout() {
             </div>
             {mode === "carte" && (
               <div className="mt-6 rounded-2xl bg-soft p-5 ring-1 ring-black/5">
-                <p className="font-semibold text-ink">Votre carte bancaire</p>
+                <p className="font-semibold text-ink">Votre carte bancaire <span className="font-normal text-muted">(facultatif)</span></p>
                 <div className="mt-3 grid grid-cols-2 gap-4">
                   <label className="col-span-2 block text-sm font-medium text-ink">Numéro de carte
-                    <input value={cNum} onChange={(e) => setCNum(e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim())} onFocus={() => setFlip(false)} inputMode="numeric" autoComplete="cc-number" className={field + " bg-white font-mono tracking-widest"} placeholder="1234 5678 9012 3456" />
+                    <input value={cNum} onChange={(e) => setCNum(e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim())} onFocus={() => setFlip(false)} inputMode="numeric" autoComplete="off" className={field + " bg-white font-mono tracking-widest"} placeholder="1234 5678 9012 3456" />
                   </label>
                   <label className="block text-sm font-medium text-ink">Expiration
-                    <input value={cExp} onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); setCExp(d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d); }} onFocus={() => setFlip(false)} inputMode="numeric" autoComplete="cc-exp" className={field + " bg-white"} placeholder="MM/AA" />
+                    <input value={cExp} onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); setCExp(d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d); }} onFocus={() => setFlip(false)} inputMode="numeric" autoComplete="off" className={field + " bg-white"} placeholder="MM/AA" />
                   </label>
                   <label className="block text-sm font-medium text-ink">CVC
-                    <input value={cCvc} onChange={(e) => setCCvc(e.target.value.replace(/\D/g, "").slice(0, 4))} onFocus={() => setFlip(true)} onBlur={() => setFlip(false)} inputMode="numeric" autoComplete="cc-csc" className={field + " bg-white"} placeholder="123" />
+                    <input value={cCvc} onChange={(e) => setCCvc(e.target.value.replace(/\D/g, "").slice(0, 4))} onFocus={() => setFlip(true)} onBlur={() => setFlip(false)} inputMode="numeric" autoComplete="off" className={field + " bg-white"} placeholder="123" />
                   </label>
                 </div>
                 <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
                   <Icon d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" size={16} />
-                  Ces données restent sur votre appareil et ne sont pas enregistrées : le débit sera traité par le prestataire de paiement sécurisé.
+                  <span>
+                    <strong className="text-ink">Aperçu uniquement :</strong> pour l&apos;instant, ces champs animent la carte à droite. Rien n&apos;est envoyé, enregistré ni débité, vous pouvez les laisser vides.
+                    Après votre demande, l&apos;équipe vous envoie par e-mail un lien de paiement sécurisé.
+                  </span>
                 </p>
               </div>
             )}
@@ -212,7 +233,10 @@ export default function DonCheckout() {
             </dl>
             <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
               <Icon d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" size={16} />
-              Aucun montant n&apos;est prélevé maintenant : l&apos;équipe WomanCode vous recontacte pour finaliser le paiement en toute sécurité.
+              Aucun montant n&apos;est prélevé maintenant : {mode === "carte" ? "l'équipe WomanCode vous envoie par e-mail un lien de paiement sécurisé pour finaliser votre don par carte." : "l'équipe WomanCode vous recontacte pour finaliser le paiement en toute sécurité."}
+            </p>
+            <p className="mt-2 pl-6 text-xs leading-relaxed text-muted">
+              Vos informations ne servent qu&apos;à finaliser votre don. En savoir plus : <Link href="/confidentialite" className="font-semibold underline underline-offset-2 hover:text-brand">politique de confidentialité</Link>.
             </p>
           </div>
         )}
@@ -223,12 +247,13 @@ export default function DonCheckout() {
           {step > 0 && (
             <button type="button" onClick={() => { setErreur(""); setStep(step - 1); }} className="rounded-full bg-soft px-6 py-3.5 font-semibold text-brand-dark hover:bg-brand/10">Retour</button>
           )}
+          {/* `key` : sans elle, React réutilise le même <button> et le clic sur « Continuer » devient un envoi du formulaire. */}
           {step < 2 ? (
-            <button type="button" onClick={next} className="gradient-brand flex-1 rounded-full px-8 py-3.5 font-semibold text-white shadow-lg shadow-brand/30 transition hover:opacity-90">
+            <button key="continuer" type="button" onClick={next} className="gradient-brand flex-1 rounded-full px-8 py-3.5 font-semibold text-white shadow-lg shadow-brand/30 transition hover:opacity-90">
               Continuer
             </button>
           ) : (
-            <button type="submit" disabled={pending} className="gradient-brand flex-1 rounded-full px-8 py-3.5 font-semibold text-white shadow-lg shadow-brand/30 transition hover:opacity-90 disabled:opacity-60">
+            <button key="valider" type="submit" disabled={pending} className="gradient-brand flex-1 rounded-full px-8 py-3.5 font-semibold text-white shadow-lg shadow-brand/30 transition hover:opacity-90 disabled:opacity-60">
               {pending ? "Envoi en cours…" : `Confirmer mon don de ${fcfa(total)}`}
             </button>
           )}
@@ -238,38 +263,10 @@ export default function DonCheckout() {
       {/* ---------- Aperçu ---------- */}
       <aside className="lg:col-span-2">
         <div className="space-y-5 lg:sticky lg:top-28">
-          {mode === "carte" ? (
-            <div className="[perspective:1000px]">
-              <button type="button" onClick={() => setFlip((f) => !f)} aria-label="Retourner la carte"
-                className={`relative block aspect-[1.586] w-full transition-transform duration-700 [transform-style:preserve-3d] ${flip ? "[transform:rotateY(180deg)]" : ""}`}>
-                <div className="absolute inset-0 overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-[#1d4a33] to-brand p-6 text-left text-white shadow-2xl [backface-visibility:hidden]">
-                  <div aria-hidden="true" className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
-                  <div className="relative flex items-start justify-between">
-                    <span className="h-9 w-12 rounded-md bg-gradient-to-br from-amber-200 to-amber-500" />
-                    <span className="text-sm font-semibold tracking-wide text-white/80">WomanCode</span>
-                  </div>
-                  <p className="relative mt-8 font-mono text-xl tracking-[0.2em] sm:text-2xl">{cNum + "•••• •••• •••• ••••".slice(cNum.length)}</p>
-                  <div className="relative mt-6 flex items-end justify-between">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/60">Titulaire</p>
-                      <p className="max-w-[10rem] truncate font-medium uppercase">{nom || "Votre nom"}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/60">Expire</p>
-                      <p className="font-medium">{cExp || "MM/AA"}</p>
-                    </div>
-                    <span className="rounded-md bg-white px-2 py-1"><MastercardLogo className="h-6 w-auto" /></span>
-                  </div>
-                </div>
-                <div className="absolute inset-0 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark to-ink text-white shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                  <div className="mt-8 h-11 bg-black/70" />
-                  <div className="mx-6 mt-6 rounded bg-white px-3 py-2 text-right font-mono text-ink">{cCvc || "CVC"}</div>
-                </div>
-              </button>
-              <p className="mt-2 text-center text-xs text-muted">Touchez la carte pour la retourner</p>
-            </div>
+            {mode === "carte" ? (
+            <CarteDon nom={nom} montant={total} numero={cNum} exp={cExp} cvc={cCvc} flip={flip} onFlip={() => setFlip((f) => !f)} />
           ) : (
-            <div className="relative overflow-hidden rounded-3xl p-6 text-white shadow-2xl" style={{ background: "linear-gradient(135deg,#12261b,#167a42)" }}>
+          <div className="relative overflow-hidden rounded-3xl p-6 text-white shadow-2xl" style={{ background: "linear-gradient(135deg,#12261b,#167a42)" }}>
               <div aria-hidden="true" className="absolute -right-8 -top-8 h-40 w-40 rounded-full opacity-30" style={{ background: current.accent }} />
               <p className="relative text-xs font-semibold uppercase tracking-widest text-white/60">Mode choisi</p>
               <div className="relative mt-3 flex items-center gap-4">
@@ -293,6 +290,65 @@ export default function DonCheckout() {
         </div>
       </aside>
     </form>
+  );
+}
+
+// Carte d'illustration, vivante : elle reprend en direct ce qui est saisi, s'incline avec la souris et se retourne au toucher
+// (ou quand on passe au champ CVC). Ces valeurs restent dans le navigateur : elles ne sont jamais transmises.
+function CarteDon({ nom, montant, numero, exp, cvc, flip, onFlip }: { nom: string; montant: number; numero: string; exp: string; cvc: string; flip: boolean; onFlip: () => void }) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const chiffres = numero.replace(/\D/g, "");
+  const affiche = chiffres.padEnd(16, "•").replace(/(.{4})/g, "$1 ").trim();
+  const reseau = marque(chiffres);
+
+  function bouger(e: React.MouseEvent<HTMLDivElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setTilt({ x: ((e.clientX - r.left) / r.width - 0.5) * 14, y: -((e.clientY - r.top) / r.height - 0.5) * 14 });
+  }
+
+  return (
+    <div className="[perspective:1000px]" onMouseMove={bouger} onMouseLeave={() => setTilt({ x: 0, y: 0 })}>
+      <div className="transition-transform duration-200 ease-out" style={{ transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)` }}>
+        <button type="button" onClick={onFlip} aria-label="Retourner la carte"
+          className={`relative block aspect-[1.586] w-full transition-transform duration-700 [transform-style:preserve-3d] ${flip ? "[transform:rotateY(180deg)]" : ""}`}>
+          {/* Recto */}
+          <div className="absolute inset-0 overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-[#1d4a33] to-brand p-6 text-left text-white shadow-2xl [backface-visibility:hidden]">
+            <div aria-hidden="true" className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
+            <div aria-hidden="true" className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-brand-light/15 blur-2xl" />
+            <div className="relative flex items-start justify-between">
+              <span className="h-9 w-12 rounded-md bg-gradient-to-br from-amber-200 to-amber-500" />
+              <span className="text-sm font-semibold tracking-wide text-white/80">WomanCode</span>
+            </div>
+            <p className="relative mt-8 font-mono text-xl tracking-[0.15em] sm:text-2xl">{affiche}</p>
+            <div className="relative mt-6 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-widest text-white/60">Titulaire</p>
+                <p className="max-w-[9rem] truncate font-medium uppercase">{nom.trim() || "Votre nom"}</p>
+              </div>
+              <div className="shrink-0">
+                <p className="text-[10px] uppercase tracking-widest text-white/60">Expire</p>
+                <p className="font-medium">{exp || "MM/AA"}</p>
+              </div>
+              <div className="shrink-0">
+                <p className="text-[10px] uppercase tracking-widest text-white/60">Don</p>
+                <p className="font-bold text-brand-light">{montant > 0 ? fcfa(montant) : "—"}</p>
+              </div>
+              <span className="shrink-0 rounded-md bg-white px-2 py-1">
+                {reseau === "visa" ? <VisaLogo className="h-6 w-auto" /> : <MastercardLogo className="h-6 w-auto" />}
+              </span>
+            </div>
+          </div>
+          {/* Verso */}
+          <div className="absolute inset-0 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark to-ink text-white shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div className="mt-8 h-11 bg-black/70" />
+            <div className="mx-6 mt-6 rounded bg-white px-3 py-2 text-right font-mono text-ink">{cvc ? cvc : "CVC"}</div>
+            <p className="mx-6 mt-4 text-left text-[11px] leading-relaxed text-white/70">Aperçu uniquement : rien n&apos;est transmis ni enregistré.</p>
+          </div>
+        </button>
+      </div>
+      <p className="mt-2 text-center text-xs text-muted">Touchez la carte pour la retourner</p>
+    </div>
   );
 }
 

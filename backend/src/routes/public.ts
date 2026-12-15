@@ -14,7 +14,14 @@ export async function publicRoutes(app: FastifyInstance) {
 
   app.get("/sliders", () => prisma.slider.findMany({ where: published, orderBy: byPosition }));
   app.get("/programmes", () => prisma.programme.findMany({ where: published, orderBy: byPosition }));
-  app.get("/temoignages", () => prisma.temoignage.findMany({ where: published, orderBy: byPosition }));
+  // Jamais l'e-mail de la personne : il ne sert qu'à l'équipe.
+  app.get("/temoignages", () =>
+    prisma.temoignage.findMany({
+      where: { ...published, aValider: false },
+      orderBy: byPosition,
+      select: { id: true, nom: true, roleFr: true, roleEn: true, temoignageFr: true, temoignageEn: true, image: true, note: true },
+    }),
+  );
   app.get("/ambassadrices", () => prisma.ambassadrice.findMany({ where: published, orderBy: byPosition }));
   app.get("/partenaires", () => prisma.partenaire.findMany({ where: published, orderBy: byPosition }));
   app.get("/galerie", () => prisma.galerieItem.findMany({ where: published, orderBy: byPosition }));
@@ -28,7 +35,7 @@ export async function publicRoutes(app: FastifyInstance) {
       orderBy: { datePub: "desc" },
       select: {
         id: true, slug: true, titreFr: true, titreEn: true,
-        extraitFr: true, extraitEn: true, image: true, datePub: true,
+        extraitFr: true, extraitEn: true, image: true, video: true, photos: true, datePub: true,
       },
     }),
   );

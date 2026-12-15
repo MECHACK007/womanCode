@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import BandeauCookies from "@/components/BandeauCookies";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Loader from "@/components/Loader";
@@ -40,6 +41,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </main>
       <Footer />
       <ScrollButtons />
+      {site.bandeauCookies && <BandeauCookies />}
       <Suspense fallback={null}>
         <NavTracker />
       </Suspense>

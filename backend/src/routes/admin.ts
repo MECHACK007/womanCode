@@ -3,6 +3,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { SESSION_COOKIE, findSessionUser } from "../security/session.js";
+import { adminContenusRoutes } from "./admin-contenus.js";
+import { adminGestionRoutes } from "./admin-gestion.js";
 
 // Espace d'administration : toute route exige une session valide (OWASP A01).
 // Les actions réservées au rôle ADMIN passent en plus par `requireRole`.
@@ -59,7 +61,11 @@ export async function adminRoutes(app: FastifyInstance) {
 
   // ---------- Tableau de bord ----------
   app.get("/stats", async () => {
-    const [parStatut, parType, abonnes, recentes] = await Promise.all([
+    const depuis = new Date(Date.now() - 13 * 86_400_000);
+    depuis.setUTCHours(0, 0, 0, 0);
+    const compte = (m: { count: (a?: { where?: { statut: "PUBLIE" } }) => Promise<number> }) =>
+      Promise.all([m.count(), m.count({ where: { statut: "PUBLIE" } })]);
+    const [parStatut, parType, abonnes, recentes, recues, abonnesRecents, contenus, medias] = await Promise.all([
       prisma.demande.groupBy({ by: ["statut"], _count: { _all: true } }),
       prisma.demande.groupBy({ by: ["type"], where: { statut: { in: ["NOUVEAU", "EN_COURS"] } }, _count: { _all: true } }),
       prisma.newsletterAbonne.count(),
@@ -68,12 +74,33 @@ export async function adminRoutes(app: FastifyInstance) {
         take: 6,
         select: { id: true, type: true, nom: true, email: true, statut: true, createdAt: true },
       }),
+      prisma.demande.findMany({ where: { createdAt: { gte: depuis } }, select: { createdAt: true } }),
+      prisma.newsletterAbonne.count({ where: { createdAt: { gte: depuis } } }),
+      Promise.all([
+        compte(prisma.actualite), compte(prisma.programme), compte(prisma.temoignage), compte(prisma.ambassadrice),
+        compte(prisma.equipe), compte(prisma.partenaire), compte(prisma.galerieItem),
+      ]),
+      prisma.media.count(),
     ]);
+
+    // Demandes reçues par jour sur les 14 derniers jours (UTC), jours vides compris.
+    const jours = Array.from({ length: 14 }, (_, i) => new Date(depuis.getTime() + i * 86_400_000).toISOString().slice(0, 10));
+    const parJour = Object.fromEntries(jours.map((j) => [j, 0]));
+    for (const d of recues) {
+      const j = d.createdAt.toISOString().slice(0, 10);
+      if (parJour[j] !== undefined) parJour[j] += 1;
+    }
+    const cles = ["actualites", "programmes", "temoignages", "ambassadrices", "equipe", "partenaires", "galerie"];
+
     return {
       demandesParStatut: Object.fromEntries(parStatut.map((s) => [s.statut, s._count._all])),
       demandesOuvertesParType: Object.fromEntries(parType.map((t) => [t.type, t._count._all])),
       abonnes,
+      abonnesRecents,
       recentes,
+      activite: jours.map((j) => ({ jour: j, n: parJour[j] })),
+      contenus: Object.fromEntries(cles.map((c, i) => [c, { total: contenus[i]?.[0] ?? 0, publies: contenus[i]?.[1] ?? 0 }])),
+      medias,
     };
   });
 
@@ -137,4 +164,9 @@ export async function adminRoutes(app: FastifyInstance) {
     await audit(req, "demande_delete", "Demande", id.data.id);
     return { ok: true };
   });
+
+  // ---------- Contenus (actualités, programmes) ----------
+  // Enregistré ici pour hériter du contrôle de session ci-dessus.
+  await app.register(adminContenusRoutes);
+  await app.register(adminGestionRoutes);
 }

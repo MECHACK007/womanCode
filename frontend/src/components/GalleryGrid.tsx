@@ -183,7 +183,7 @@ function Tile({ p, onOpen, fill = false, ratio = "" }: { p: GalleryPhoto; onOpen
       aria-label={`Agrandir : ${p.titreFr ?? DEFAULT_ALT}`}
       className={`group relative block w-full overflow-hidden rounded-[1.75rem] bg-brand/10 shadow-lg shadow-brand/10 outline-none focus-visible:ring-4 focus-visible:ring-brand ${fill ? "h-full" : ratio}`}
     >
-      <Image src={p.image} alt={p.titreFr ?? DEFAULT_ALT} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-110" />
+      <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-110" />
       <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
       <span aria-hidden="true" className="gradient-brand absolute right-4 top-4 grid h-11 w-11 scale-50 place-items-center rounded-full text-white opacity-0 shadow-lg transition duration-300 group-hover:scale-100 group-hover:opacity-100">
         <Zoom />

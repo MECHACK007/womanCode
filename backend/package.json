@@ -15,6 +15,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "db:import-site": "tsx --env-file=.env prisma/import-site.ts",
+    "sauvegarde": "node scripts/sauvegarde.mjs",
+    "restauration": "node scripts/restaurer.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

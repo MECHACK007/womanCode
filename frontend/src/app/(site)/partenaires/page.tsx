@@ -5,15 +5,11 @@ import BackButton from "@/components/BackButton";
 import ContactForm from "@/components/ContactForm";
 import { Arrow, Check, Icon } from "@/components/ui";
 import { getPartenaires } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Partenaires",
-  description:
-    "Institutions, entreprises et organisations qui soutiennent WomanCode. Devenez partenaire de l'inclusion numérique des femmes au Congo.",
-  alternates: { canonical: "/partenaires" },
-};
+export const metadata: Metadata = pageMeta({ title: "Partenaires", description: "Institutions, entreprises et organisations qui soutiennent WomanCode. Devenez partenaire de l'inclusion numérique des femmes au Congo.", path: "/partenaires" });
 
 const raisons = [
   { titre: "Un impact mesurable", texte: "2 500+ femmes formées et 5 000+ sensibilisées depuis 2019, dans plus de 10 localités du Congo.", icon: "M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" },

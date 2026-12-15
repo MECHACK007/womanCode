@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Check } from "@/components/ui";
-import { chiffresCles, impactDepuis2019, intro, programmesPhares } from "@/lib/programmes";
+import { getProgrammes } from "@/lib/content";
+import { chiffresCles, impactDepuis2019, intro } from "@/lib/programmes";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Nos programmes phares",
-  description:
-    "WomanCode Academy, Elenge Mwasi Connekt, Digi'Elle, Nana Digital Tour, Femme Élite et WomanCode s'ouvre à l'Afrique : les programmes de WomanCode pour former, inspirer, connecter et transformer.",
-  alternates: { canonical: "/programmes" },
-};
+export const metadata: Metadata = pageMeta({ title: "Nos programmes phares", description: "WomanCode Academy, Elenge Mwasi Connekt, Digi'Elle, Nana Digital Tour, Femme Élite et WomanCode s'ouvre à l'Afrique : les programmes de WomanCode pour former, inspirer, connecter et transformer.", path: "/programmes" });
 
 const d = (s: string) => ({ "--d": s }) as React.CSSProperties;
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -30,7 +27,10 @@ function Etiquette({ children, clair = false }: { children: React.ReactNode; cla
   );
 }
 
-export default function ProgrammesPage() {
+export const revalidate = 300;
+
+export default async function ProgrammesPage() {
+  const programmesPhares = await getProgrammes();
   const devise = intro.devise.split(",").map((m) => m.trim());
   const photos = programmesPhares.slice(0, 3);
 

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
+import { useJeton } from "@/lib/useJeton";
 import { sendContact, type ContactState, type DemandeType } from "@/app/actions";
 
 const initial: ContactState = { status: "idle", message: "" };
@@ -25,6 +27,7 @@ export default function ContactForm({
   bare = false,
 }: Props) {
   const [state, action, pending] = useActionState(sendContact, initial);
+  const jeton = useJeton(state);
 
   return (
     <form action={action} className={bare ? "" : "rounded-3xl bg-white p-6 shadow-lg ring-1 ring-black/5 md:p-8"}>
@@ -48,6 +51,7 @@ export default function ContactForm({
         <textarea name="message" required rows={5} maxLength={5000} className={field} placeholder={placeholder} />
       </label>
 
+      <input type="hidden" name="jeton" value={jeton} />
       {/* Champ piège : invisible pour les humains, rempli par les robots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -68,6 +72,10 @@ export default function ContactForm({
           </svg>
         )}
       </button>
+
+      <p className="mt-4 text-xs leading-relaxed text-muted">
+        Vos informations ne servent qu&apos;à répondre à votre demande. En savoir plus : <Link href="/confidentialite" className="font-semibold underline underline-offset-2 hover:text-brand">politique de confidentialité</Link>.
+      </p>
 
       <p
         role="status"

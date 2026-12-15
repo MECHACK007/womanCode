@@ -4,14 +4,11 @@ import AmbassadriceCard from "@/components/AmbassadriceCard";
 import { Arrow } from "@/components/ui";
 import { getAmbassadrices } from "@/lib/content";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Toutes nos ambassadrices",
-  description: "Rencontrez toutes les ambassadrices WomanCode : des femmes engagées qui portent la mission dans leur communauté.",
-  alternates: { canonical: "/ambassadrices/toutes" },
-};
+export const metadata: Metadata = pageMeta({ title: "Toutes nos ambassadrices", description: "Rencontrez toutes les ambassadrices WomanCode : des femmes engagées qui portent la mission dans leur communauté.", path: "/ambassadrices/toutes" });
 
 export default async function ToutesLesAmbassadrices() {
   const ambassadrices = await getAmbassadrices();

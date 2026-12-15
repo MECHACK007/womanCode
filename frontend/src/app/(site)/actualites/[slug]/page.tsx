@@ -6,6 +6,10 @@ import { Arrow } from "@/components/ui";
 import { getActualite, getActualites } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import BackButton from "@/components/BackButton";
+import { LecteurVideo } from "@/components/ActualiteMedia";
+import GalleryGrid from "@/components/GalleryGrid";
+import { couverture, listePhotos, lireVideo } from "@/lib/video";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -15,12 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const a = await getActualite(slug);
   if (!a) return {};
-  return {
+  return pageMeta({
     title: a.titreFr,
     description: a.extraitFr ?? `Actualité WomanCode : ${a.titreFr}`,
-    alternates: { canonical: `/actualites/${a.slug}` },
-    openGraph: { type: "article", title: a.titreFr, ...(a.image ? { images: [{ url: a.image }] } : {}) },
-  };
+    path: `/actualites/${a.slug}`,
+    type: "article",
+    image: couverture(a) ?? undefined,
+  });
 }
 
 // Le contenu vient de l'admin : on l'affiche en texte brut (balises retirées), jamais en HTML,
@@ -46,6 +51,8 @@ export default async function ActualitePage({ params }: Props) {
   const paragraphes = a.contenuFr ? toParagraphs(a.contenuFr) : [];
   const autres = (await getActualites()).filter((x) => x.slug !== a.slug).slice(0, 3);
   const date = formatDate(a.datePub);
+  const video = lireVideo(a.video) ? a.video! : null;
+  const photos = listePhotos(a.photos);
 
   return (
     <>
@@ -59,10 +66,14 @@ export default async function ActualitePage({ params }: Props) {
           </div>
         </header>
 
-        {a.image && (
+        {video ? (
+          <div className="mx-auto max-w-5xl px-4">
+            <LecteurVideo video={video} poster={a.image} titre={a.titreFr} />
+          </div>
+        ) : a.image && (
           <div className="mx-auto max-w-5xl px-4">
             <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-brand/10 shadow-xl shadow-brand/15">
-              <Image src={a.image} alt="" fill priority sizes="(min-width: 1024px) 1000px, 100vw" className="object-cover" />
+              <Image src={a.image} alt={`Illustration de l'actualité : ${a.titreFr}`} fill priority sizes="(min-width: 1024px) 1000px, 100vw" className="object-cover" />
             </div>
           </div>
         )}
@@ -74,13 +85,28 @@ export default async function ActualitePage({ params }: Props) {
                 <p key={i}>{p}</p>
               ))}
             </div>
-          ) : (
+          ) : !video && !photos.length && (
             <p className="rounded-2xl bg-soft p-6 text-muted ring-1 ring-black/5">
               L&apos;article complet sera bientôt disponible. Pour en savoir plus, n&apos;hésitez pas à{" "}
               <Link href="/contact" className="font-semibold text-brand hover:text-brand-dark">nous contacter</Link>.
             </p>
           )}
 
+        </div>
+
+        {photos.length > 0 && (
+          <section aria-labelledby="photos-titre" className="mx-auto max-w-6xl px-4 pb-6">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <h2 id="photos-titre" className="flex items-center gap-3 text-2xl font-bold md:text-3xl">
+                <span className="gradient-brand h-[3px] w-8 rounded-full" aria-hidden="true" /> En images
+              </h2>
+              <p className="text-sm font-semibold text-muted">{photos.length} photo{photos.length > 1 ? "s" : ""} · cliquez pour agrandir</p>
+            </div>
+            <GalleryGrid variant={photos.length < 4 ? "masonry" : "mur"} photos={photos.map((image, i) => ({ image, titreFr: `${a.titreFr} — photo ${i + 1}` }))} />
+          </section>
+        )}
+
+        <div className="mx-auto max-w-3xl px-4 pb-12 md:pb-16">
           <Link href="/actualites" className="mt-12 inline-flex items-center gap-2 font-semibold text-brand hover:text-brand-dark">
             <Arrow left /> Toutes les actualités
           </Link>
@@ -95,7 +121,7 @@ export default async function ActualitePage({ params }: Props) {
               {autres.map((x) => (
                 <Link key={x.slug} href={`/actualites/${x.slug}`} className="group block">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand/10">
-                    {x.image && <Image src={x.image} alt="" fill sizes="(min-width: 768px) 360px, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />}
+                    {couverture(x) && <Image src={couverture(x)!} alt="" fill sizes="(min-width: 768px) 360px, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />}
                   </div>
                   <h3 className="mt-4 text-lg font-semibold leading-snug text-ink group-hover:text-brand">{x.titreFr}</h3>
                 </Link>

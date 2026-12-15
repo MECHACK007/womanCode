@@ -5,16 +5,13 @@ import { Fragment } from "react";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { Arrow, Icon, Initials } from "@/components/ui";
 import { wtm } from "@/lib/ambassadrices";
-import { impactDepuis2019, intro, programmesPhares } from "@/lib/programmes";
+import { getProgrammes } from "@/lib/content";
+import { impactDepuis2019, intro } from "@/lib/programmes";
 import { site } from "@/lib/site";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "À propos",
-  description:
-    "Fondée en 2019 à Brazzaville, WomanCode promeut le leadership féminin, l'inclusion numérique et l'autonomisation économique des femmes et des jeunes filles grâce aux technologies.",
-  alternates: { canonical: "/a-propos" },
-};
+export const metadata: Metadata = pageMeta({ title: "À propos", description: "Fondée en 2019 à Brazzaville, WomanCode promeut le leadership féminin, l'inclusion numérique et l'autonomisation économique des femmes et des jeunes filles grâce aux technologies.", path: "/a-propos" });
 
 // ---------- Données de la page ----------
 
@@ -84,7 +81,10 @@ function LitText({ text }: { text: string }) {
   );
 }
 
-export default function AProposPage() {
+export const revalidate = 300;
+
+export default async function AProposPage() {
+  const programmesPhares = await getProgrammes();
   const [manifeste, ...suite] = intro.paragraphes;
 
   return (

@@ -19,6 +19,8 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  // Destinataire des alertes (témoignage déposé…). Sans valeur : tous les administrateurs actifs.
+  NOTIF_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.string().email().optional()),
 });
 
 const parsed = schema.safeParse(process.env);

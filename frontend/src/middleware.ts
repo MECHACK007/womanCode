@@ -34,5 +34,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Ignore les fichiers statiques et les ressources internes de Next.js.
-  matcher: ["/((?!_next/|img/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
+  // <chemin>/televersement-video : vidéos envoyées en flux, à ne pas faire passer par le middleware
+  // (il garderait tout le corps en mémoire) ; la route vérifie elle-même le chemin secret.
+  matcher: ["/((?!_next/|img/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml|(?!backoffice/)[^/]+/televersement-video$).*)"],
 };

@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { enregistrerChoix, rouvrirBandeau, useConsentement } from "@/lib/consentement";
+import { site } from "@/lib/site";
 
 // Bloc vidéo qui s'agrandit au défilement : la section reste figée à l'écran (sticky),
 // le cadre passe d'une carte arrondie au plein écran, puis reste affiché le temps
@@ -21,6 +23,8 @@ export default function ScrollVideo({
 }) {
   const ref = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [demande, setDemande] = useState(false); // l'accord n'est pas encore donné : on le demande avant de charger YouTube
+  const { choix } = useConsentement();
 
   useEffect(() => {
     const el = ref.current;
@@ -82,7 +86,7 @@ export default function ScrollVideo({
                 {videoId ? (
                   <button
                     type="button"
-                    onClick={() => setPlaying(true)}
+                    onClick={() => (choix?.medias ? setPlaying(true) : setDemande(true))}
                     aria-label={`Lire la vidéo : ${title}`}
                     className="sv-play group relative grid place-items-center"
                   >
@@ -100,6 +104,30 @@ export default function ScrollVideo({
                   </span>
                 )}
               </div>
+
+              {/* Accord requis avant de charger YouTube */}
+              {demande && !choix?.medias && (
+                <div role="dialog" aria-label="Autoriser la vidéo YouTube" className="absolute inset-0 z-10 grid place-items-center bg-ink/85 p-5 text-center text-white backdrop-blur-sm">
+                  <div className="max-w-md">
+                    <p className="font-display text-xl font-bold md:text-2xl">Cette vidéo est hébergée par YouTube</p>
+                    <p className="mt-2 text-sm leading-relaxed text-white/75 md:text-base">
+                      Pour la lire ici, YouTube peut déposer des cookies sur votre appareil. Rien n&apos;est chargé tant que vous ne l&apos;avez pas autorisé.
+                    </p>
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                      <button type="button" autoFocus onClick={() => { enregistrerChoix(true); setPlaying(true); }}
+                        className="gradient-brand rounded-full px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/30">
+                        Autoriser et lire
+                      </button>
+                      <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer"
+                        className="rounded-full bg-white/10 px-6 py-3 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white hover:text-ink">
+                        Voir sur YouTube<span className="sr-only"> (nouvel onglet)</span>
+                      </a>
+                      <button type="button" onClick={() => setDemande(false)} className="px-3 py-3 text-sm font-semibold text-white/70 hover:text-white">Annuler</button>
+                    </div>
+                    {site.bandeauCookies && <button type="button" onClick={rouvrirBandeau} className="mt-3 text-xs text-white/50 underline underline-offset-4 hover:text-white">Gérer mes cookies</button>}
+                  </div>
+                </div>
+              )}
 
               {/* Légende, qui grandit avec le cadre */}
               <div className="sv-caption absolute inset-x-0 bottom-0 text-white">

@@ -4,12 +4,9 @@ import ContactForm from "@/components/ContactForm";
 import BackButton from "@/components/BackButton";
 import { Arrow, Eyebrow, Icon } from "@/components/ui";
 import { site } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Contactez WomanCode à ${site.contact.city} : par e-mail, par téléphone ou via notre formulaire. Participer, devenir partenaire, faire un don.`,
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMeta({ title: "Contact", description: `Contactez WomanCode à ${site.contact.city} : par e-mail, par téléphone ou via notre formulaire. Participer, devenir partenaire, faire un don.`, path: "/contact" });
 
 const adresse = `${site.contact.street}, ${site.contact.city}`;
 // Lien vers la carte (pas d'intégration : aucun traceur tiers chargé sur la page).

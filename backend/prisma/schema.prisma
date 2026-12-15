@@ -30,16 +30,16 @@ enum DemandeStatut {
 // ---------- Authentification (OWASP A01, A02, A07) ----------
 
 model User {
-  id           Int       @id @default(autoincrement())
-  fullname     String    @db.VarChar(120)
-  email        String    @unique @db.VarChar(190)
-  passwordHash String    @db.VarChar(255) // Argon2id uniquement
-  role         Role      @default(EDITEUR)
-  actif        Boolean   @default(true)
-  failedLogins Int       @default(0)
+  id           Int             @id @default(autoincrement())
+  fullname     String          @db.VarChar(120)
+  email        String          @unique @db.VarChar(190)
+  passwordHash String          @db.VarChar(255) // Argon2id uniquement
+  role         Role            @default(EDITEUR)
+  actif        Boolean         @default(true)
+  failedLogins Int             @default(0)
   lockedUntil  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   sessions     Session[]
   audits       AuditLog[]
   resets       PasswordReset[]
@@ -110,39 +110,50 @@ model Slider {
 }
 
 model Programme {
-  id            Int      @id @default(autoincrement())
-  slug          String   @unique @db.VarChar(160)
-  nomFr         String   @db.VarChar(255)
-  nomEn         String?  @db.VarChar(255)
-  descriptionFr String?  @db.Text
-  descriptionEn String?  @db.Text
-  contenuFr     String?  @db.MediumText
-  contenuEn     String?  @db.MediumText
-  image         String?  @db.VarChar(255)
-  lien          String?  @db.VarChar(255)
-  position      Int      @default(0)
-  statut        Statut   @default(PUBLIE)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id               Int      @id @default(autoincrement())
+  slug             String   @unique @db.VarChar(160)
+  nomFr            String   @db.VarChar(255)
+  nomEn            String?  @db.VarChar(255)
+  descriptionFr    String?  @db.Text
+  descriptionEn    String?  @db.Text
+  contenuFr        String?  @db.MediumText
+  contenuEn        String?  @db.MediumText
+  // Mise en forme de la page programme : liste à puces, note, encadré chiffré.
+  listeTitreFr     String?  @db.VarChar(190)
+  listeFr          String?  @db.Text // un élément par ligne
+  noteFr           String?  @db.Text
+  chiffreValeur    String?  @db.VarChar(40)
+  chiffreLibelleFr String?  @db.VarChar(190)
+  chiffreDetailFr  String?  @db.Text
+  image            String?  @db.VarChar(255)
+  lien             String?  @db.VarChar(255)
+  position         Int      @default(0)
+  statut           Statut   @default(PUBLIE)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([statut, position])
 }
 
 model Actualite {
-  id         Int       @id @default(autoincrement())
-  slug       String    @unique @db.VarChar(160)
-  titreFr    String    @db.VarChar(255)
-  titreEn    String?   @db.VarChar(255)
-  extraitFr  String?   @db.Text
-  extraitEn  String?   @db.Text
-  contenuFr  String?   @db.MediumText
-  contenuEn  String?   @db.MediumText
-  image      String?   @db.VarChar(255)
-  datePub    DateTime? @db.Date
-  position   Int       @default(0)
-  statut     Statut    @default(PUBLIE)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique @db.VarChar(160)
+  titreFr   String    @db.VarChar(255)
+  titreEn   String?   @db.VarChar(255)
+  extraitFr String?   @db.Text
+  extraitEn String?   @db.Text
+  contenuFr String?   @db.MediumText
+  contenuEn String?   @db.MediumText
+  image     String?   @db.VarChar(255)
+  // Vidéo : lien YouTube / Facebook, ou fichier téléversé (/uploads/….mp4).
+  video     String?   @db.VarChar(500)
+  // Photos à l'appui : liste ordonnée de chemins d'images.
+  photos    Json?
+  datePub   DateTime? @db.Date
+  position  Int       @default(0)
+  statut    Statut    @default(PUBLIE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([statut, datePub])
 }
@@ -155,12 +166,18 @@ model Temoignage {
   temoignageFr String?  @db.Text
   temoignageEn String?  @db.Text
   image        String?  @db.VarChar(255)
+  note         Int?     @db.TinyInt // étoiles, de 1 à 5
+  // Témoignage déposé depuis le site : en attente de validation par l'équipe.
+  aValider     Boolean  @default(false)
+  // E-mail de la personne (déposé depuis le site). Jamais affiché sur le site.
+  email        String?  @db.VarChar(190)
   position     Int      @default(0)
   statut       Statut   @default(PUBLIE)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([statut, position])
+  @@index([aValider])
 }
 
 model Ambassadrice {

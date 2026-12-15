@@ -6,16 +6,13 @@ import Pagination from "@/components/Pagination";
 import { CtaBanner } from "@/components/ui";
 import { getGalerie } from "@/lib/content";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
 const PAR_PAGE = 20;
 
-export const metadata: Metadata = {
-  title: "Galerie",
-  description: "La communauté WomanCode en images : formations, ateliers, conférences et moments partagés.",
-  alternates: { canonical: "/galerie" },
-};
+export const metadata: Metadata = pageMeta({ title: "Galerie", description: "La communauté WomanCode en images : formations, ateliers, conférences et moments partagés.", path: "/galerie" });
 
 function Words({ text, start = 0, className = "" }: { text: string; start?: number; className?: string }) {
   return (

@@ -5,3 +5,6 @@ dist
 !.env.example
 *.log
 uploads/
+
+# Sauvegardes générées par `npm run sauvegarde` (contiennent toutes les données : ne jamais les versionner)
+sauvegardes/

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
+import { BadgesMedia } from "@/components/ActualiteMedia";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import ContactForm from "@/components/ContactForm";
 import GalleryGrid from "@/components/GalleryGrid";
@@ -11,6 +12,7 @@ import { Icon } from "@/components/ui";
 import { getGalerie, getHomeContent } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
 import { site } from "@/lib/site";
+import { couverture } from "@/lib/video";
 
 // ISR : page HTML statique, servie instantanément, régénérée en arrière-plan
 // toutes les 5 minutes pour refléter les changements faits dans l'admin.
@@ -603,12 +605,17 @@ export default async function HomePage() {
             <Eyebrow n={8}>Témoignages</Eyebrow>
             <h2 id="temoignages-titre" className="text-balance text-4xl font-bold leading-[1.08] tracking-tight md:text-[3.25rem]">Elles racontent leur parcours.</h2>
           </div>
-          <Link href="/temoignages" className={btnGhost}>
-            Tous les témoignages <Arrow />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/temoignages" className={btnGhost}>
+              Tous les témoignages <Arrow />
+            </Link>
+            <Link href="/temoignages/deposer" className={btnPrimary}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg> Déposer un témoignage
+            </Link>
+          </div>
         </div>
         <div className="mt-14">
-          <TemoignagesCarousel items={temoignages.slice(0, 4)} />
+          <TemoignagesCarousel items={temoignages} />
         </div>
       </section>
 
@@ -646,7 +653,8 @@ export default async function HomePage() {
           {actualites.map((a) => (
             <Link key={a.slug} href={`/actualites/${a.slug}`} className="reveal group flex flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-ink/10">
               <div className="relative aspect-[16/10] overflow-hidden bg-brand/10">
-                {a.image && <Image src={a.image} alt="" fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />}
+                {couverture(a) && <Image src={couverture(a)!} alt="" fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />}
+                <BadgesMedia a={a} className="absolute bottom-4 left-4" />
                 <span aria-hidden="true" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-brand group-hover:text-white">
                   <Arrow />
                 </span>

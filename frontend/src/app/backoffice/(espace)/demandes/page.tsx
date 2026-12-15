@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { adminBase, adminGet } from "@/lib/admin/api";
 import { STATUTS_DEMANDE, TYPES_DEMANDE, dateHeure, typeLabel, type DemandeResume } from "@/lib/admin/labels";
+import PaginationAdmin from "../contenus/Pagination";
 import StatutBadge from "../StatutBadge";
+import { Avatar, EnTete, Icone, Panneau, Recherche, Vide, boutonSombre, champFiltre, theadClasse } from "../ui";
 
 export const metadata: Metadata = { title: "Demandes" };
 
 type Liste = { items: DemandeResume[]; total: number; page: number; pageSize: number };
 type Search = { type?: string; statut?: string; q?: string; page?: string };
 
-const champ = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 
 export default async function DemandesPage({ searchParams }: { searchParams: Promise<Search> }) {
   const base = adminBase();
@@ -23,8 +24,7 @@ export default async function DemandesPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
   const data = await adminGet<Liste>(`/demandes?${filtres}${page > 1 ? `&page=${page}` : ""}`);
-  if (!data) return <p className="text-muted">Liste indisponible.</p>;
-  const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  if (!data) return <Panneau corps={false}><Vide icone="demandes" titre="Liste indisponible" texte="L'API ne répond pas." /></Panneau>;
   const lienPage = (p: number) => {
     const u = new URLSearchParams(filtres);
     if (p > 1) u.set("page", String(p));
@@ -32,77 +32,94 @@ export default async function DemandesPage({ searchParams }: { searchParams: Pro
     return `${base}/demandes${qs ? `?${qs}` : ""}`;
   };
 
+  const statutActif = filtres.get("statut") ?? "";
+  const lienStatut = (v: string) => {
+    const u = new URLSearchParams(filtres);
+    u.delete("page");
+    if (v) u.set("statut", v); else u.delete("statut");
+    return `${base}/demandes${u.size ? `?${u}` : ""}`;
+  };
+
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Demandes</h1>
-          <p className="mt-1 text-muted">
-            {data.total.toLocaleString("fr-FR")} demande{data.total > 1 ? "s" : ""}
-            {filtres.size ? " correspondant aux filtres" : ""}
-          </p>
-        </div>
-      </div>
+      <EnTete
+        icone="demandes" surtitre="Suivi" titre="Demandes"
+        description={<>Messages, candidatures et propositions reçus via le site. <span className="font-medium text-ink">{data.total.toLocaleString("fr-FR")} demande{data.total > 1 ? "s" : ""}{filtres.size ? " correspondant aux filtres" : ""}.</span></>}
+      />
+
+      <nav aria-label="Statut" className="mb-4 flex flex-wrap gap-2">
+        {[["", "Toutes"], ...Object.entries(STATUTS_DEMANDE).map(([v, x]) => [v, x.label])].map(([v, l]) => (
+          <Link key={v} href={lienStatut(v)} aria-current={statutActif === v ? "page" : undefined}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${statutActif === v ? "bg-ink text-white shadow-md shadow-ink/20" : "bg-white text-muted ring-1 ring-slate-200 hover:text-ink hover:ring-slate-300"}`}>
+            {l}
+          </Link>
+        ))}
+      </nav>
 
       {/* Filtres en GET : l'URL reste partageable et fonctionne sans JavaScript */}
-      <form method="get" action={`${base}/demandes`} className="mt-6 flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Nom, e-mail ou message…" maxLength={100} className={`${champ} min-w-56 flex-1`} />
-        <select name="type" defaultValue={filtres.get("type") ?? ""} className={champ} aria-label="Type">
+      <form method="get" action={`${base}/demandes`} className="mb-5 flex flex-wrap gap-2">
+        {statutActif && <input type="hidden" name="statut" value={statutActif} />}
+        <Recherche defaut={sp.q ?? ""} placeholder="Nom, e-mail ou message…" />
+        <select name="type" defaultValue={filtres.get("type") ?? ""} className={champFiltre} aria-label="Type">
           <option value="">Tous les types</option>
           {Object.entries(TYPES_DEMANDE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <select name="statut" defaultValue={filtres.get("statut") ?? ""} className={champ} aria-label="Statut">
-          <option value="">Tous les statuts</option>
-          {Object.entries(STATUTS_DEMANDE).map(([v, s]) => <option key={v} value={v}>{s.label}</option>)}
-        </select>
-        <button type="submit" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink/90">Filtrer</button>
+        <button type="submit" className={`${boutonSombre} h-10 py-0`}>Filtrer</button>
         {filtres.size > 0 && (
-          <Link href={`${base}/demandes`} className="self-center text-sm text-muted hover:text-ink">Réinitialiser</Link>
+          <Link href={`${base}/demandes`} className="self-center px-1 text-sm font-medium text-muted hover:text-ink">Réinitialiser</Link>
         )}
       </form>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <Panneau corps={false}>
         {data.items.length === 0 ? (
-          <p className="px-5 py-12 text-center text-sm text-muted">Aucune demande trouvée.</p>
+          <Vide icone={filtres.size ? "recherche" : "demandes"} titre={filtres.size ? "Aucune demande trouvée" : "Boîte vide"}
+            texte={filtres.size ? "Essayez d'autres filtres." : "Les messages envoyés depuis les formulaires du site arriveront ici."} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-muted">
+              <thead className={theadClasse}>
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Personne</th>
-                  <th className="px-5 py-3 font-semibold">Type</th>
-                  <th className="px-5 py-3 font-semibold">Reçue le</th>
-                  <th className="px-5 py-3 font-semibold">Statut</th>
+                  <th className="px-6 py-3">Personne</th>
+                  <th className="px-6 py-3">Type</th>
+                  <th className="px-6 py-3">Reçue le</th>
+                  <th className="px-6 py-3">Statut</th>
+                  <th className="px-6 py-3"><span className="sr-only">Ouvrir</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.items.map((d) => (
-                  <tr key={d.id} className="relative transition hover:bg-slate-50">
-                    <td className="px-5 py-3.5">
-                      {/* Lien étiré : toute la ligne est cliquable */}
-                      <Link href={`${base}/demandes/${d.id}`} className="font-medium after:absolute after:inset-0">
-                        {d.nom ?? "Sans nom"}
-                      </Link>
-                      <p className="text-muted">{d.email}</p>
+                  <tr key={d.id} className={`group relative transition hover:bg-brand/[0.03] ${d.statut === "NOUVEAU" ? "bg-amber-50/40" : ""}`}>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <Avatar nom={d.nom ?? "?"} />
+                        <div className="min-w-0">
+                          {/* Lien étiré : toute la ligne est cliquable */}
+                          <Link href={`${base}/demandes/${d.id}`} className={`text-ink after:absolute after:inset-0 group-hover:text-brand-dark ${d.statut === "NOUVEAU" ? "font-bold" : "font-semibold"}`}>
+                            {d.nom ?? "Sans nom"}
+                          </Link>
+                          <p className="truncate text-muted">{d.email}</p>
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-5 py-3.5">{typeLabel(d.type)}</td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-muted">{dateHeure(d.createdAt)}</td>
-                    <td className="px-5 py-3.5"><StatutBadge statut={d.statut} /></td>
+                    <td className="px-6 py-3.5">
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{typeLabel(d.type)}</span>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-3.5 text-muted">{dateHeure(d.createdAt)}</td>
+                    <td className="px-6 py-3.5"><StatutBadge statut={d.statut} /></td>
+                    <td className="px-6 py-3.5 text-right">
+                      <span className="inline-grid size-9 place-items-center rounded-lg text-muted transition group-hover:bg-brand group-hover:text-white">
+                        <Icone nom="fleche" taille={16} />
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
+      </Panneau>
 
-      {pages > 1 && (
-        <nav aria-label="Pagination" className="mt-6 flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={lienPage(page - 1)} className="font-medium text-brand hover:underline">← Précédente</Link> : <span />}
-          <span className="text-muted">Page {page} sur {pages}</span>
-          {page < pages ? <Link href={lienPage(page + 1)} className="font-medium text-brand hover:underline">Suivante →</Link> : <span />}
-        </nav>
-      )}
+      <PaginationAdmin page={page} pages={Math.ceil(data.total / data.pageSize)} lien={lienPage} />
     </>
   );
 }

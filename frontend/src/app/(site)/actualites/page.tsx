@@ -5,14 +5,13 @@ import BackButton from "@/components/BackButton";
 import { Arrow } from "@/components/ui";
 import { getActualites } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { couverture, lireVideo } from "@/lib/video";
+import { BadgesMedia, PastilleLecture } from "@/components/ActualiteMedia";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Actualités",
-  description: "Les dernières nouvelles de WomanCode : formations, événements, Nana Digital Tour, ambassadrices et partenariats.",
-  alternates: { canonical: "/actualites" },
-};
+export const metadata: Metadata = pageMeta({ title: "Actualités", description: "Les dernières nouvelles de WomanCode : formations, événements, Nana Digital Tour, ambassadrices et partenariats.", path: "/actualites" });
 
 const d = (s: string) => ({ "--d": s }) as React.CSSProperties;
 
@@ -66,10 +65,12 @@ export default async function ActualitesPage() {
                 style={d("0.55s")}
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-brand/10 lg:col-span-7 lg:aspect-auto lg:min-h-[26rem]">
-                  {une.image && (
-                    <Image src={une.image} alt="" fill priority sizes="(min-width: 1024px) 680px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  {couverture(une) && (
+                    <Image src={couverture(une)!} alt="" fill priority sizes="(min-width: 1024px) 680px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                   )}
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
+                  {lireVideo(une.video) && <PastilleLecture grand />}
+                  <BadgesMedia a={une} className="absolute bottom-6 left-6" />
                   <span className="gradient-brand absolute left-6 top-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-lg shadow-brand/30">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden="true" /> À la une
                   </span>
@@ -83,7 +84,7 @@ export default async function ActualitesPage() {
                   <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-ink transition group-hover:text-brand md:text-3xl">{une.titreFr}</h2>
                   {une.extraitFr && <p className="mt-4 line-clamp-4 text-lg leading-relaxed text-muted">{une.extraitFr}</p>}
                   <span className="mt-8 inline-flex items-center gap-3 self-start rounded-full bg-ink px-6 py-3.5 font-semibold text-white transition group-hover:bg-brand">
-                    Lire l&apos;article <span className="transition group-hover:translate-x-1"><Arrow /></span>
+                    {lireVideo(une.video) ? "Voir la vidéo" : "Lire l\u2019article"} <span className="transition group-hover:translate-x-1"><Arrow /></span>
                   </span>
                 </div>
               </Link>
@@ -109,9 +110,11 @@ export default async function ActualitesPage() {
                           className="partner-tile group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_20px_50px_-30px_rgba(18,38,27,0.4)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-brand/15"
                         >
                           <span className="relative block aspect-[16/10] overflow-hidden bg-brand/10">
-                            {a.image && (
-                              <Image src={a.image} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                            {couverture(a) && (
+                              <Image src={couverture(a)!} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                             )}
+                            {lireVideo(a.video) && <PastilleLecture />}
+                            <BadgesMedia a={a} className="absolute bottom-4 left-4" />
                             {formatDate(a.datePub) && (
                               <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur">
                                 <span className="text-brand"><Calendrier /></span> {formatDate(a.datePub)}

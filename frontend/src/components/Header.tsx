@@ -3,9 +3,11 @@ import Link from "next/link";
 import DesktopDropdown, { Chevron, ItemIcon } from "@/components/DesktopDropdown";
 import HeaderShell from "@/components/HeaderShell";
 import MobileMenu from "@/components/MobileMenu";
-import { nav } from "@/lib/site";
+import { getNav } from "@/lib/content";
 
-export default function Header() {
+export default async function Header() {
+  // Menu à jour : la liste des programmes vient de l'admin.
+  const nav = await getNav();
   return (
     <HeaderShell>
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4">

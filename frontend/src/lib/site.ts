@@ -1,6 +1,9 @@
 // Informations du site, source unique pour le SEO, le footer et les données structurées.
 export const site = {
   name: "WomanCode",
+  // Interrupteur du bandeau cookies et du lien « Gérer mes cookies » (true pour les remettre).
+  // Tant qu'il est désactivé, le site ne mémorise aucun choix : les vidéos YouTube/Facebook restent masquées derrière leur carte « Autoriser et lire ».
+  bandeauCookies: false,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "fr_FR",
   tagline: "L'inclusion numérique des femmes et des jeunes filles au Congo",
@@ -21,6 +24,20 @@ export const site = {
     landmark: "À côté de la station X-Oil, en face de l'hôpital Jane-Vialle",
     city: "Brazzaville",
     country: "République du Congo",
+  },
+  // Mentions légales : à compléter par l'association. Un champ vide n'est pas affiché sur la page.
+  legal: {
+    /** Forme juridique, ex. « Association à but non lucratif ». */
+    forme: "" as string,
+    /** Numéro et date du récépissé de déclaration (ou d'immatriculation). */
+    immatriculation: "" as string,
+    /** Nom et fonction de la personne qui dirige la publication du site. */
+    directeurPublication: "" as string,
+    /** Hébergeur du site : nom, adresse, site web. */
+    hebergeur: { nom: "" as string, adresse: "" as string, site: "" as string },
+    /** Conception et développement du site (facultatif). */
+    conception: "MB-Rosca" as string,
+    miseAJour: "décembre 2026",
   },
 } as const;
 
@@ -88,4 +105,7 @@ export const pages = [
   { path: "/actualites", label: "Actualités", priority: 0.8 },
   { path: "/galerie", label: "Galerie", priority: 0.5 },
   { path: "/contact", label: "Contact", priority: 0.7 },
+  { path: "/mentions-legales", label: "Mentions légales", priority: 0.3 },
+  { path: "/confidentialite", label: "Confidentialité", priority: 0.3 },
+  { path: "/cgu", label: "Conditions d'utilisation", priority: 0.3 },
 ] as const;

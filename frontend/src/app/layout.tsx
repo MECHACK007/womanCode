@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: `${site.name} | ${site.slogan}`,
     description: site.description,
     url: site.url,
-    images: [{ url: "/img/hero.jpg", width: 1200, height: 630, alt: site.name }],
+    images: [{ url: "/img/partage.jpg", width: 1200, height: 630, alt: site.name }],
   },
   twitter: { card: "summary_large_image", title: `${site.name} | ${site.slogan}`, description: site.description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },

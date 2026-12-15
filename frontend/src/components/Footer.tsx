@@ -1,37 +1,39 @@
 import Image from "next/image";
 import Link from "next/link";
 import CopyrightTrigger from "@/components/CopyrightTrigger";
-import { programmesMenu, site } from "@/lib/site";
+import { getProgrammes } from "@/lib/content";
+import { site } from "@/lib/site";
 
-const colonnes = [
-  {
-    titre: "L'association",
-    liens: [
-      { path: "/a-propos", label: "À propos" },
-      { path: "/bureau", label: "Le bureau" },
-      { path: "/impact", label: "Notre impact" },
-      { path: "/partenaires", label: "Partenaires" },
-      { path: "/faq", label: "FAQ" },
-    ],
-  },
-  {
-    titre: "Programmes",
-    liens: programmesMenu.map((p) => ({ path: p.path, label: p.label })),
-  },
-  {
-    titre: "Communauté",
-    liens: [
-      { path: "/ambassadrices", label: "Nos ambassadrices" },
-      { path: "/temoignages", label: "Témoignages" },
-      { path: "/galerie", label: "Galerie" },
-      { path: "/actualites", label: "Actualités" },
-      { path: "/don", label: "Faire un don" },
-      { path: "/contact", label: "Contact" },
-    ],
-  },
-];
+export default async function Footer() {
+  const programmes = await getProgrammes();
+  const colonnes = [
+    {
+      titre: "L'association",
+      liens: [
+        { path: "/a-propos", label: "À propos" },
+        { path: "/bureau", label: "Le bureau" },
+        { path: "/impact", label: "Notre impact" },
+        { path: "/partenaires", label: "Partenaires" },
+        { path: "/faq", label: "FAQ" },
+      ],
+    },
+    {
+      titre: "Programmes",
+      liens: programmes.map((p) => ({ path: `/programmes/${p.slug}`, label: p.nom })),
+    },
+    {
+      titre: "Communauté",
+      liens: [
+        { path: "/ambassadrices", label: "Nos ambassadrices" },
+        { path: "/temoignages", label: "Témoignages" },
+        { path: "/galerie", label: "Galerie" },
+        { path: "/actualites", label: "Actualités" },
+        { path: "/don", label: "Faire un don" },
+        { path: "/contact", label: "Contact" },
+      ],
+    },
+  ];
 
-export default function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-ink text-white">
       {/* Halos et filet lumineux en haut */}
@@ -85,9 +87,21 @@ export default function Footer() {
 
         {/* ---------- Barre du bas ---------- */}
         <div className="flex flex-col items-start justify-between gap-4 py-6 text-sm text-white/50 sm:flex-row sm:items-center">
-          <p>
-            <CopyrightTrigger /> {new Date().getFullYear()} {site.name} · {site.contact.city}, {site.contact.country}
-          </p>
+          <div className="space-y-1">
+            <p>
+              <CopyrightTrigger /> {new Date().getFullYear()} {site.name} · {site.contact.city}, {site.contact.country}
+            </p>
+            {site.legal.conception && (
+              <p className="text-xs">
+                Conçu par <span className="font-semibold text-white/70">{site.legal.conception}</span>
+              </p>
+            )}
+          </div>
+          <nav aria-label="Informations légales" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/mentions-legales" className="transition hover:text-white">Mentions légales</Link>
+            <Link href="/confidentialite" className="transition hover:text-white">Confidentialité</Link>
+            <Link href="/cgu" className="transition hover:text-white">CGU</Link>
+          </nav>
         </div>
       </div>
 

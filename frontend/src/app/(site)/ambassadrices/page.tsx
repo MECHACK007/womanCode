@@ -8,16 +8,12 @@ import { wtm } from "@/lib/ambassadrices";
 import { getAmbassadrices } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
 import BackButton from "@/components/BackButton";
+import { pageMeta } from "@/lib/seo";
 
 // ISR : la liste des ambassadrices vient de l'admin, rafraîchie toutes les 5 minutes.
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Nos ambassadrices",
-  description:
-    "Les ambassadrices WomanCode et Do-Justel PIANDA, Ambassadrice Google Women Techmakers au Congo : oser être, oser créer, oser inspirer.",
-  alternates: { canonical: "/ambassadrices" },
-};
+export const metadata: Metadata = pageMeta({ title: "Nos ambassadrices", description: "Les ambassadrices WomanCode et Do-Justel PIANDA, Ambassadrice Google Women Techmakers au Congo : oser être, oser créer, oser inspirer.", path: "/ambassadrices" });
 
 function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
