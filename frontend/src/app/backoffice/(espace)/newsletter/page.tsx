@@ -7,6 +7,7 @@ import { supprimerAbonne } from "../../actions";
 import BoutonConfirme from "../contenus/BoutonConfirme";
 import PaginationAdmin from "../contenus/Pagination";
 import { Avatar, EnTete, Icone, Panneau, Recherche, Vide, boutonSecondaire, boutonSombre, theadClasse } from "../ui";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = { title: "Newsletter" };
 
@@ -71,7 +72,7 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
                   <td className="px-6 py-3">
                     <div className="flex items-center gap-3">
                       <Avatar nom={a.email} taille="sm" />
-                      <a href={`mailto:${a.email}`} className="font-semibold text-ink hover:text-brand">{a.email}</a>
+                      <CopierContact valeur={a.email} quoi="l'adresse e-mail" clair className="font-semibold text-ink hover:text-brand">{a.email}</CopierContact>
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-6 py-3 text-muted">{dateHeure(a.createdAt)}</td>

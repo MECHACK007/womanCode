@@ -6,6 +6,7 @@ import { Arrow, Icon, Initials } from "@/components/ui";
 import { getBureau } from "@/lib/content";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const revalidate = 300;
 
@@ -159,9 +160,9 @@ export default async function BureauPage() {
             <Link href="/contact" className="group flex items-center justify-between rounded-2xl bg-white px-6 py-5 font-semibold text-ink transition hover:bg-brand-light">
               Contacter le bureau <span className="transition group-hover:translate-x-1"><Arrow /></span>
             </Link>
-            <a href={`mailto:${site.contact.email}`} className="group flex items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-6 py-5 font-semibold transition hover:border-brand-light/50 hover:bg-white/10">
-              <span className="break-all">{site.contact.email}</span> <span className="text-brand-light transition group-hover:translate-x-1"><Arrow /></span>
-            </a>
+            <CopierContact valeur={site.contact.email} quoi="l'adresse e-mail" icone className="group flex items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-6 py-5 font-semibold transition hover:border-brand-light/50 hover:bg-white/10">
+              <span className="min-w-0 flex-1 break-all">{site.contact.email}</span>
+            </CopierContact>
           </div>
         </div>
       </section>

@@ -7,6 +7,7 @@ import StatutBadge from "../../StatutBadge";
 import { Avatar, Icone, Panneau } from "../../ui";
 import DemandeForm from "./DemandeForm";
 import SupprimerDemande from "./SupprimerDemande";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = { title: "Demande" };
 
@@ -58,9 +59,9 @@ export default async function DemandePage({ params }: { params: Promise<{ id: st
           </div>
           <div className="flex flex-wrap gap-2">
             {demande.email && (
-              <a href={`mailto:${demande.email}`} className="gradient-brand inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:-translate-y-px">
-                <Icone nom="newsletter" taille={16} /> Répondre
-              </a>
+              <CopierContact valeur={demande.email} quoi="l'adresse e-mail" className="gradient-brand inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:-translate-y-px">
+                <Icone nom="newsletter" taille={16} /> Copier l&apos;e-mail pour répondre
+              </CopierContact>
             )}
             {wa && (
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-brand/40 hover:text-brand">
@@ -96,14 +97,14 @@ export default async function DemandePage({ params }: { params: Promise<{ id: st
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-muted"><Icone nom="newsletter" taille={16} /></span>
                 <div className="min-w-0">
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted">E-mail</dt>
-                  <dd>{demande.email ? <a href={`mailto:${demande.email}`} className="break-all font-semibold text-brand hover:underline">{demande.email}</a> : "—"}</dd>
+                  <dd>{demande.email ? <CopierContact valeur={demande.email} quoi="l'adresse e-mail" clair className="break-all font-semibold text-brand hover:underline">{demande.email}</CopierContact> : "—"}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-muted"><Icone nom="demandes" taille={16} /></span>
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted">Téléphone</dt>
-                  <dd>{demande.telephone ? <a href={`tel:${tel}`} className="font-semibold text-brand hover:underline">{demande.telephone}</a> : "—"}</dd>
+                  <dd>{demande.telephone ? <CopierContact valeur={demande.telephone} quoi="le numéro de téléphone" clair className="font-semibold text-brand hover:underline">{demande.telephone}</CopierContact> : "—"}</dd>
                 </div>
               </div>
             </dl>

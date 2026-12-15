@@ -3,13 +3,14 @@ import Link from "next/link";
 import PageLegale, { Ligne, Puces, lienTexte } from "@/components/PageLegale";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = pageMeta({ title: "Mentions légales", description: "Mentions légales du site WomanCode : éditeur, hébergement, propriété intellectuelle, cookies et droit applicable.", path: "/mentions-legales" });
 
 const { contact: c, legal: l } = site;
 
 export default function MentionsLegalesPage() {
-  const mail = <a href={`mailto:${c.email}`} className={lienTexte}>{c.email}</a>;
+  const mail = <CopierContact valeur={c.email} quoi="l'adresse e-mail" clair className={lienTexte}>{c.email}</CopierContact>;
   const h = l.hebergeur;
 
   return (
@@ -32,7 +33,7 @@ export default function MentionsLegalesPage() {
                 <Ligne label="Immatriculation">{l.immatriculation}</Ligne>
                 <Ligne label="Siège">{c.street}, {c.landmark}, {c.city}, {c.country}</Ligne>
                 <Ligne label="E-mail">{mail}</Ligne>
-                <Ligne label="Téléphone"><a href={`tel:${c.phone}`} className={lienTexte}>{c.phoneLabel}</a></Ligne>
+                <Ligne label="Téléphone"><CopierContact valeur={c.phoneLabel} quoi="le numéro" clair className={lienTexte}>{c.phoneLabel}</CopierContact></Ligne>
                 <Ligne label="Directeur de la publication">{l.directeurPublication}</Ligne>
                 <Ligne label="Conception du site">{l.conception}</Ligne>
               </dl>

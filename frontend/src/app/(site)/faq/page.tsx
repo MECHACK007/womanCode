@@ -6,6 +6,7 @@ import { getProgrammes } from "@/lib/content";
 import type { ProgrammeDetail } from "@/lib/programmes";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = pageMeta({ title: "Questions fréquentes", description: "Tout savoir sur WomanCode : qui peut participer, nos programmes, devenir ambassadrice ou partenaire, faire un don et nous contacter.", path: "/faq" });
 
@@ -161,8 +162,8 @@ export default async function FaqPage() {
                 <div aria-hidden="true" className="absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-brand/50 blur-3xl" />
                 <p className="font-display text-xl font-bold">Une autre question ?</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">Notre équipe vous répond rapidement.</p>
-                <a href={`mailto:${site.contact.email}`} className="mt-5 block break-words text-sm font-semibold text-brand-light hover:text-white">{site.contact.email}</a>
-                <a href={`tel:${site.contact.phone}`} className="mt-1 block text-sm font-semibold text-brand-light hover:text-white">{site.contact.phoneLabel}</a>
+                <CopierContact valeur={site.contact.email} quoi="l'adresse e-mail" className="mt-5 block break-words text-sm font-semibold text-brand-light hover:text-white">{site.contact.email}</CopierContact>
+                <CopierContact valeur={site.contact.phoneLabel} quoi="le numéro de téléphone" className="mt-1 block text-sm font-semibold text-brand-light hover:text-white">{site.contact.phoneLabel}</CopierContact>
                 <Link href="/contact" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-light">
                   Nous écrire <Arrow />
                 </Link>

@@ -4,13 +4,14 @@ import GererCookies from "@/components/GererCookies";
 import PageLegale, { Ligne, Puces, lienTexte } from "@/components/PageLegale";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = pageMeta({ title: "Politique de confidentialité", description: "Quelles données personnelles WomanCode collecte, pourquoi, combien de temps, et comment exercer vos droits.", path: "/confidentialite" });
 
 const { contact: c, legal: l } = site;
 
 export default function ConfidentialitePage() {
-  const mail = <a href={`mailto:${c.email}`} className={lienTexte}>{c.email}</a>;
+  const mail = <CopierContact valeur={c.email} quoi="l'adresse e-mail" clair className={lienTexte}>{c.email}</CopierContact>;
 
   return (
     <PageLegale

@@ -3,13 +3,14 @@ import Link from "next/link";
 import PageLegale, { Puces, lienTexte } from "@/components/PageLegale";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = pageMeta({ title: "Conditions générales d'utilisation", description: "Les règles d'utilisation du site WomanCode : accès, formulaires, témoignages, intentions de don, propriété intellectuelle et responsabilité.", path: "/cgu" });
 
 const { contact: c, legal: l } = site;
 
 export default function CguPage() {
-  const mail = <a href={`mailto:${c.email}`} className={lienTexte}>{c.email}</a>;
+  const mail = <CopierContact valeur={c.email} quoi="l'adresse e-mail" clair className={lienTexte}>{c.email}</CopierContact>;
   const confid = <Link href="/confidentialite" className={lienTexte}>politique de confidentialité</Link>;
 
   return (

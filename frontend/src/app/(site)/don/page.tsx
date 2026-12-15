@@ -9,6 +9,7 @@ import { wtm } from "@/lib/ambassadrices";
 import { site } from "@/lib/site";
 import BackButton from "@/components/BackButton";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
 export const metadata: Metadata = pageMeta({ title: "Faire un don", description: "Soutenez WomanCode : chaque contribution finance des formations et du matériel pour les femmes et les jeunes filles au Congo.", path: "/don" });
 
@@ -242,12 +243,12 @@ export default function DonPage() {
 
               <p className="mt-8 text-sm text-white/85">Vous pouvez aussi nous joindre directement :</p>
               <div className="mt-3 flex flex-col gap-2">
-                <a href={`mailto:${site.contact.email}`} className="inline-flex w-fit items-center gap-2 font-semibold hover:underline">
+                <CopierContact valeur={site.contact.email} quoi="l'adresse e-mail" className="inline-flex w-fit items-center gap-2 font-semibold hover:underline">
                   <Icon d="M4 6h16v12H4V6Zm0 0 8 7 8-7" size={18} /> {site.contact.email}
-                </a>
-                <a href={`tel:${site.contact.phone}`} className="inline-flex w-fit items-center gap-2 font-semibold hover:underline">
+                </CopierContact>
+                <CopierContact valeur={site.contact.phoneLabel} quoi="le numéro de téléphone" className="inline-flex w-fit items-center gap-2 font-semibold hover:underline">
                   <Icon d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" size={18} /> {site.contact.phoneLabel}
-                </a>
+                </CopierContact>
               </div>
             </div>
             <div className="rounded-[2rem] bg-white p-6 shadow-2xl md:p-10 lg:col-span-3">

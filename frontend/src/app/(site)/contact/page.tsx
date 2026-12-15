@@ -5,17 +5,17 @@ import BackButton from "@/components/BackButton";
 import { Arrow, Eyebrow, Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import CopierContact from "@/components/CopierContact";
 
-export const metadata: Metadata = pageMeta({ title: "Contact", description: `Contactez WomanCode à ${site.contact.city} : par e-mail, par téléphone ou via notre formulaire. Participer, devenir partenaire, faire un don.`, path: "/contact" });
+export const metadata: Metadata = pageMeta({ title: "Contact", description: `Contactez WomanCode à ${site.contact.city} : par e-mail ou via notre formulaire. Participer, devenir partenaire, faire un don.`, path: "/contact" });
 
 const adresse = `${site.contact.street}, ${site.contact.city}`;
 // Lien vers la carte (pas d'intégration : aucun traceur tiers chargé sur la page).
 const carte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.contact.street.split(",")[0]}, ${site.contact.city}, Congo`)}`;
 
 const coordonnees = [
-  { titre: "E-mail", valeur: site.contact.email, href: `mailto:${site.contact.email}`, icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7" },
-  { titre: "Téléphone", valeur: site.contact.phoneLabel, href: `tel:${site.contact.phone}`, icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
-  { titre: "Adresse", valeur: adresse, detail: site.contact.landmark, href: null, icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+  { titre: "E-mail", valeur: site.contact.email, copie: site.contact.email, icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7" },
+  { titre: "Adresse", valeur: adresse, detail: site.contact.landmark, copie: null, icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
 ];
 
 const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
@@ -49,11 +49,8 @@ export default function ContactPage() {
             </p>
           </div>
           <div className="fade-up flex flex-wrap gap-3" style={d("0.5s")}>
-            <a href={`mailto:${site.contact.email}`} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold backdrop-blur-md transition hover:bg-white hover:text-ink">
-              <Icon d={coordonnees[0].icon} size={18} /> Écrire un e-mail
-            </a>
-            <a href={`tel:${site.contact.phone}`} className="gradient-brand inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-lg shadow-brand/30 transition hover:shadow-xl">
-              <Icon d={coordonnees[1].icon} size={18} /> Appeler
+            <a href="#form-titre" className="gradient-brand inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-lg shadow-brand/30 transition hover:shadow-xl">
+              <Icon d={coordonnees[0].icon} size={18} /> Écrire un message
             </a>
           </div>
         </div>
@@ -83,17 +80,14 @@ export default function ContactPage() {
                 const titre = <span className="block text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/50">{c.titre}</span>;
                 return (
                   <li key={c.titre}>
-                    {c.href ? (
-                      <a href={c.href} className={`${cls} items-center hover:border-brand-light/40 hover:bg-white/[0.08]`}>
+                    {c.copie ? (
+                      <CopierContact valeur={c.copie} quoi="l'adresse e-mail" icone className={`${cls} w-full items-center hover:border-brand-light/40 hover:bg-white/[0.08]`}>
                         {icone}
                         <span className="min-w-0 flex-1">
                           {titre}
                           <span className="mt-0.5 block break-words text-sm font-medium text-white sm:text-base">{c.valeur}</span>
                         </span>
-                        <span aria-hidden="true" className="text-white/40 transition duration-300 group-hover:translate-x-1 group-hover:text-brand-light">
-                          <Arrow />
-                        </span>
-                      </a>
+                      </CopierContact>
                     ) : (
                       <address className={`${cls} not-italic`}>
                         {icone}

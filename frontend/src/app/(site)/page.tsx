@@ -13,6 +13,7 @@ import { getGalerie, getHomeContent } from "@/lib/content";
 import { getProfil, slugify } from "@/lib/ambassadrices-profils";
 import { site } from "@/lib/site";
 import { couverture } from "@/lib/video";
+import CopierContact from "@/components/CopierContact";
 
 // ISR : page HTML statique, servie instantanément, régénérée en arrière-plan
 // toutes les 5 minutes pour refléter les changements faits dans l'admin.
@@ -52,9 +53,9 @@ const engage = [
 ];
 
 const contactItems = [
-  { title: "Email", value: site.contact.email, href: `mailto:${site.contact.email}`, icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7" },
-  { title: "Téléphone", value: site.contact.phoneLabel, href: `tel:${site.contact.phone}`, icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
-  { title: "Adresse", value: `${site.contact.street}, ${site.contact.city}`, href: null, icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+  { title: "Email", value: site.contact.email, copie: site.contact.email, quoi: "l'adresse e-mail", icon: "M4 6h16v12H4V6Zm0 0 8 7 8-7" },
+  { title: "Téléphone", value: site.contact.phoneLabel, copie: site.contact.phoneLabel, quoi: "le numéro de téléphone", icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
+  { title: "Adresse", value: `${site.contact.street}, ${site.contact.city}`, copie: null, quoi: "", icon: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
 ];
 
 // Identifiant de la vidéo YouTube de présentation (ex. "dQw4w9WgXcQ").
@@ -736,18 +737,13 @@ export default async function HomePage() {
                         <span className="block text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/50">{c.title}</span>
                         <span className="mt-0.5 block break-words font-medium text-white">{c.value}</span>
                       </span>
-                      {c.href && (
-                        <span aria-hidden="true" className="text-white/40 transition duration-300 group-hover:translate-x-1 group-hover:text-brand-light">
-                          <Arrow />
-                        </span>
-                      )}
                     </>
                   );
                   const cls = "group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition";
                   return (
                     <li key={c.title}>
-                      {c.href ? (
-                        <a href={c.href} className={`${cls} hover:border-brand-light/40 hover:bg-white/[0.08]`}>{contenu}</a>
+                      {c.copie ? (
+                        <CopierContact valeur={c.copie} quoi={c.quoi} icone className={`${cls} w-full hover:border-brand-light/40 hover:bg-white/[0.08]`}>{contenu}</CopierContact>
                       ) : (
                         <div className={cls}>{contenu}</div>
                       )}

@@ -4,6 +4,7 @@ import Etoiles from "@/components/Etoiles";
 import { publierTemoignage, refuserTemoignage } from "../../actions";
 import { FormConfirme } from "../contenus/Confirmation";
 import { Icone } from "../ui";
+import CopierContact from "@/components/CopierContact";
 
 // Bandeau de modération d'un témoignage déposé depuis le site : publier ou refuser en un clic.
 // Pour corriger une faute avant de publier : modifier le formulaire ci-dessous puis enregistrer en « Publié ».
@@ -34,7 +35,7 @@ export default function Moderation({
               {email && (
                 <div className="flex items-center gap-1.5">
                   <dt className="text-muted">Contact :</dt>
-                  <dd><a href={`mailto:${email}`} className="font-medium text-brand-dark hover:underline">{email}</a></dd>
+                  <dd><CopierContact valeur={email} quoi="l'adresse e-mail" clair className="font-medium text-brand-dark hover:underline">{email}</CopierContact></dd>
                 </div>
               )}
             </dl>
